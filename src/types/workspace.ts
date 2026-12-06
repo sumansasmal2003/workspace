@@ -329,7 +329,7 @@ export interface SlideElementStyle {
 
 export interface SlideElement {
   id: string;
-  type: "text" | "shape" | "image" | "arrow";
+  type: "rect" | "rounded" | "circle" | "line" | "arrow";
   x: number; // logical 960x540 coordinates
   y: number;
   width: number;
@@ -380,9 +380,9 @@ export interface SlideDeckRecord {
 export interface SlideObjectAnimation {
   id: string;
   elementId: string;
-  kind: ObjectAnimationKind;
+  effect: ObjectAnimationKind;
   trigger: AnimationTrigger;
-  duration?: number;
+  duration: number;
   byParagraph?: boolean;
 }
 

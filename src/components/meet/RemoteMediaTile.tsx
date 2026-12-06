@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { MicOff, Volume2 } from "lucide-react";
-import { RemotePeerState } from "@/hooks/useMeetWebRTC";
+import { RemotePeerState } from "@/hooks/useWebRTCMeeting";
 
 export function RemoteMediaTile({ peer }: { peer: RemotePeerState }) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -12,7 +12,7 @@ export function RemoteMediaTile({ peer }: { peer: RemotePeerState }) {
     peer.stream &&
       peer.stream
         .getVideoTracks()
-        .some((t) => t.readyState === "live" && t.enabled) &&
+        .some((t: MediaStreamTrack) => t.readyState === "live" && t.enabled) &&
       (peer.camOn || peer.screenOn)
   );
 
