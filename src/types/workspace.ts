@@ -281,7 +281,36 @@ export type SlideLayoutKind =
   | "big_number"
   | "blank";
 
-export type SlideTransitionKind = "none" | "fade" | "slide";
+export type SlideTransitionKind =
+  | "none"
+  | "dissolve"
+  | "fade"
+  | "slide"
+  | "slide_right"
+  | "slide_left"
+  | "flip"
+  | "cube"
+  | "gallery"
+  | "zoom";
+
+export type AnimationTrigger = "on_click" | "after_previous" | "with_previous";
+
+export type ObjectAnimationKind =
+  | "appear"
+  | "disappear"
+  | "fade_in"
+  | "fade_out"
+  | "fly_in_left"
+  | "fly_in_right"
+  | "fly_in_bottom"
+  | "fly_in_top"
+  | "fly_out_left"
+  | "fly_out_right"
+  | "fly_out_bottom"
+  | "fly_out_top"
+  | "zoom_in"
+  | "zoom_out"
+  | "spin";
 
 export interface SlideElementStyle {
   fontSize?: number;
@@ -300,7 +329,7 @@ export interface SlideElementStyle {
 
 export interface SlideElement {
   id: string;
-  type: "text" | "shape" | "image";
+  type: "text" | "shape" | "image" | "arrow";
   x: number; // logical 960x540 coordinates
   y: number;
   width: number;
@@ -317,6 +346,8 @@ export interface SlidePage {
   transition: SlideTransitionKind;
   notes: string;
   elements: SlideElement[];
+  transitionDuration?: number;
+  animations?: SlideObjectAnimation[];
 }
 
 export interface SlideComment {
@@ -344,6 +375,15 @@ export interface SlideDeckRecord {
   starred: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface SlideObjectAnimation {
+  id: string;
+  elementId: string;
+  kind: ObjectAnimationKind;
+  trigger: AnimationTrigger;
+  duration?: number;
+  byParagraph?: boolean;
 }
 
 export type FormQuestionType =

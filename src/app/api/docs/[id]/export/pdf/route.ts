@@ -67,7 +67,8 @@ export async function GET(
     const pageSize: [number, number] =
       doc.pageSetup?.size === "Letter" ? [612, 792] : [595.28, 841.89];
     const marginMap = { narrow: 40, normal: 64, wide: 88 };
-    const margin = marginMap[doc.pageSetup?.margins ?? "normal"];
+    const marginKey = (doc.pageSetup?.margins || "normal") as "narrow" | "normal" | "wide";
+    const margin = marginMap[marginKey] ?? marginMap.normal;
     const contentWidth = pageSize[0] - margin * 2;
 
     let page = pdf.addPage(pageSize);
