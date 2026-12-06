@@ -329,13 +329,14 @@ export interface SlideElementStyle {
 
 export interface SlideElement {
   id: string;
-  type: "rect" | "rounded" | "circle" | "line" | "arrow";
+  type: "text" | "shape" | "image";
+  shapeType?: "rect" | "rounded" | "circle" | "line" | "arrow";
   x: number; // logical 960x540 coordinates
   y: number;
   width: number;
   height: number;
   content: string; // text value or image URL / data URI
-  shapeKind?: "rect" | "rounded" | "circle" | "line";
+  shapeKind?: "rect" | "rounded" | "circle" | "line" | "arrow";
   style: SlideElementStyle;
 }
 
