@@ -61,7 +61,7 @@ export async function POST(
     const headers = [
       "Timestamp",
       ...(includeEmail ? ["Email"] : []),
-      ...form.questions.map((q) => q.title || "Question"),
+      ...form.questions.map((q: { id: string; title: string; type: string }) => q.title || "Question"),
     ];
 
     headers.forEach((h, cIdx) => {

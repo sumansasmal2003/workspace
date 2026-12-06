@@ -234,13 +234,13 @@ export async function POST(
       const poll = await MeetingPollModel.findOne({ code, pollId });
       if (!poll) return NextResponse.json({ error: "Poll not found" }, { status: 404 });
 
-      poll.options = poll.options.map((opt) => ({
+      poll.options = poll.options.map((opt: { id: string; text: string; voters: string[] }) => ({
         id: opt.id,
         text: opt.text,
         voters:
           opt.id === optionId
             ? Array.from(new Set([...opt.voters, peerId]))
-            : opt.voters.filter((v) => v !== peerId),
+            : opt.voters.filter((v: string) => v !== peerId),
       }));
       poll.markModified("options");
       await poll.save();

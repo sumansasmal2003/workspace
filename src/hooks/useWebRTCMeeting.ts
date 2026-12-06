@@ -15,6 +15,7 @@ export interface RemotePeer {
   camOn: boolean;
   handRaised: boolean;
   isHost?: boolean;
+  screenOn?: boolean;
 }
 
 export interface FloatingReaction {

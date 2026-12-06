@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { MicOff, Volume2 } from "lucide-react";
-import { RemotePeerState } from "@/hooks/useWebRTCMeeting";
+import { RemotePeer as RemotePeerState } from "@/hooks/useWebRTCMeeting";
 
 export function RemoteMediaTile({ peer }: { peer: RemotePeerState }) {
   const videoRef = useRef<HTMLVideoElement>(null);
