@@ -61,7 +61,7 @@ const PresentationSchema = new Schema<IPresentation>(
     ownerEmail: { type: String, default: "", lowercase: true, trim: true },
     title: { type: String, required: true, default: "Untitled presentation", trim: true },
     themeId: { type: String, default: "clean-light" },
-    slides: { type: [Schema.Types.Mixed], default: [] },
+    slides: { type: Schema.Types.Mixed, default: [] },
     comments: { type: [SlideCommentSubSchema], default: [] },
     sharing: {
       access: { type: String, enum: ["restricted", "anyone"], default: "restricted" },

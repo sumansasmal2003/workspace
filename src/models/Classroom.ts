@@ -1,4 +1,4 @@
-import mongoose, { Schema, model, models, Document as MongooseDoc } from "mongoose";
+import mongoose, { Schema, model, models, Model, Document as MongooseDoc } from "mongoose";
 
 function generateJoinCode(): string {
   const chars = "abcdefghjkmnpqrstuvwxyz23456789";
@@ -230,13 +230,14 @@ if (models.Classroom && !models.Classroom.schema.path("announcements")) {
 }
 
 export const ClassroomModel =
-  models.Classroom || model<IClassroom>("Classroom", ClassroomSchema);
+  (models.Classroom as Model<IClassroom>) || model<IClassroom>("Classroom", ClassroomSchema);
 
 export const ClassworkItemModel =
-  models.ClassworkItem || model<IClassworkItem>("ClassworkItem", ClassworkItemSchema);
+  (models.ClassworkItem as Model<IClassworkItem>) ||
+  model<IClassworkItem>("ClassworkItem", ClassworkItemSchema);
 
 export const ClassroomSubmissionModel =
-  models.ClassroomSubmission ||
+  (models.ClassroomSubmission as Model<IClassroomSubmission>) ||
   model<IClassroomSubmission>("ClassroomSubmission", ClassroomSubmissionSchema);
 
 export { generateJoinCode };

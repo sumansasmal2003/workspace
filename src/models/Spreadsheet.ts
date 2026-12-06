@@ -1,4 +1,4 @@
-import { Schema, model, models, Document as MongooseDoc } from "mongoose";
+import mongoose, { Schema, model, models, Document as MongooseDoc } from "mongoose";
 
 export interface ISpreadsheet extends MongooseDoc {
   title: string;

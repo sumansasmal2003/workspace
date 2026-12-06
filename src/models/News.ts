@@ -1,4 +1,4 @@
-import mongoose, { Schema, model, models, Document as MongooseDoc } from "mongoose";
+import mongoose, { Schema, model, models, Model, Document as MongooseDoc } from "mongoose";
 
 export interface INewsPreference extends MongooseDoc {
   ownerId: string;
@@ -70,5 +70,5 @@ if (models.NewsPreference && !existingSavedPath?.schema?.path("imageUrl")) {
 }
 
 export const NewsPreferenceModel =
-  models.NewsPreference ||
+  (models.NewsPreference as Model<INewsPreference>) ||
   model<INewsPreference>("NewsPreference", NewsPreferenceSchema);

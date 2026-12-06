@@ -22,7 +22,7 @@ const WhiteboardSchema = new Schema<IWhiteboard>(
       enum: ["dots", "grid", "blank"],
       default: "dots",
     },
-    elements: { type: [Schema.Types.Mixed], default: [] },
+    elements: { type: Schema.Types.Mixed, default: [] },
     starred: { type: Boolean, default: false },
     folderId: { type: String, default: null, index: true },
     trashedAt: { type: Date, default: null, index: true },

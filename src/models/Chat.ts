@@ -1,4 +1,4 @@
-import mongoose, { Schema, model, models, Document as MongooseDoc } from "mongoose";
+import mongoose, { Schema, model, models, Model, Document as MongooseDoc } from "mongoose";
 
 const ChatAttachmentSubSchema = new Schema(
   {
@@ -139,7 +139,8 @@ if (models.ChatMessage && !models.ChatMessage.schema.path("replyCount")) {
 }
 
 export const ChatRoomModel =
-  models.ChatRoom || model<IChatRoom>("ChatRoom", ChatRoomSchema);
+  (models.ChatRoom as Model<IChatRoom>) || model<IChatRoom>("ChatRoom", ChatRoomSchema);
 
 export const ChatMessageModel =
-  models.ChatMessage || model<IChatMessage>("ChatMessage", ChatMessageSchema);
+  (models.ChatMessage as Model<IChatMessage>) ||
+  model<IChatMessage>("ChatMessage", ChatMessageSchema);
