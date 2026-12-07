@@ -278,25 +278,25 @@ export function useWebRTCMeeting({
   );
 
   const syncRemotePeersState = useCallback(() => {
-    const list: RemotePeer[] = [];
-    store.pcs.forEach((pc, rId) => {
-      const existing = store.remoteStreams.get(rId) ?? null;
-      const meta = store.peerMeta.get(rId);
-      list.push({
-        peerId: rId,
-        name: meta?.name || "Participant",
-        isPresenting: Boolean(meta?.isPresenting),
-        micOn: meta ? meta.micOn : true,
-        camOn: meta ? meta.camOn : false,
-        handRaised: Boolean(meta?.handRaised),
-        isHost: Boolean(meta?.isHost),
-        stream: existing,
-        connectionState: pc.connectionState,
-        trackCount: existing ? existing.getTracks().length : 0,
-      });
+  const list: RemotePeer[] = [];
+  store.peerMeta.forEach((meta, rId) => {
+    const pc = store.pcs.get(rId);
+    const existing = store.remoteStreams.get(rId) ?? null;
+    list.push({
+      peerId: rId,
+      name: meta.name || "Participant",
+      isPresenting: Boolean(meta.isPresenting),
+      micOn: meta.micOn,
+      camOn: meta.camOn,
+      handRaised: Boolean(meta.handRaised),
+      isHost: Boolean(meta.isHost),
+      stream: existing,
+      connectionState: pc ? pc.connectionState : "connecting",
+      trackCount: existing ? existing.getTracks().length : 0,
     });
-    setRemotePeers(list);
-  }, [store]);
+  });
+  setRemotePeers(list);
+}, [store]);
 
   const closePeer = useCallback(
     (remoteId: string) => {
@@ -345,7 +345,7 @@ export function useWebRTCMeeting({
       const pc = new RTCPeerConnection(RTC_CONFIG);
       const remoteMedia = new MediaStream();
       store.remoteStreams.set(remoteId, remoteMedia);
-      store.pendingIce.delete(remoteId);
+      // store.pendingIce.delete(remoteId);
       store.pcCreatedAt.set(remoteId, Date.now());
 
       const publishFreshRemoteStream = () => {
@@ -696,10 +696,11 @@ export function useWebRTCMeeting({
         const activeIds = new Set(activeList.map((p) => p.peerId));
 
         // Remove disconnected peers who left
-        Array.from(store.pcs.keys()).forEach((existingId) => {
+        Array.from(store.peerMeta.keys()).forEach((existingId) => {
           if (!activeIds.has(existingId)) {
-            closePeer(existingId);
             store.peerMeta.delete(existingId);
+            closePeer(existingId);
+            metaChanged = true;
           }
         });
 

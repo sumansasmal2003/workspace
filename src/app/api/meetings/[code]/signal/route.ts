@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import { getCurrentUser } from "@/lib/auth";
@@ -9,7 +10,7 @@ import {
   MeetingSignalModel,
 } from "@/models/MeetingSignal";
 
-const ACTIVE_PEER_WINDOW_MS = 16_000;
+const ACTIVE_PEER_WINDOW_MS = 25_000;
 
 export async function POST(
   req: NextRequest,
@@ -53,6 +54,22 @@ export async function POST(
 
     // 1. Heartbeat / Join — returns participants, queued signals, messages, polls & events
     if (action === "heartbeat" || action === "join") {
+      // Block kicked peers from silently rejoining via upsert
+      const existingPeer = await MeetingPeerModel.findOne({ code, peerId })
+        .select("kicked")
+        .lean();
+
+      if (existingPeer?.kicked) {
+        return NextResponse.json(
+          {
+            error: "You were removed from this meeting by the host",
+            reason: "kicked",
+            meetingTitle: access.meeting.title,
+          },
+          { status: 403 }
+        );
+      }
+
       await MeetingPeerModel.findOneAndUpdate(
         { code, peerId },
         {
@@ -68,6 +85,9 @@ export async function POST(
             isHost: access.isHost,
             lastSeenAt: new Date(),
           },
+          $setOnInsert: {
+            kicked: false,
+          },
         },
         { upsert: true, new: true }
       );
@@ -76,7 +96,11 @@ export async function POST(
       const eventCutoff = new Date(Date.now() - 12_000);
 
       const [participants, pendingSignals, recentEvents, rawPolls] = await Promise.all([
-        MeetingPeerModel.find({ code, lastSeenAt: { $gte: cutoff } })
+        MeetingPeerModel.find({
+          code,
+          lastSeenAt: { $gte: cutoff },
+          kicked: { $ne: true },
+        })
           .select("peerId name isPresenting micOn camOn handRaised isHost")
           .lean(),
         MeetingSignalModel.find({ code, to: peerId }).sort({ createdAt: 1 }).lean(),
@@ -128,14 +152,21 @@ export async function POST(
             (s: { to?: string; type?: string }) =>
               s.to && ["offer", "answer", "ice"].includes(String(s.type))
           )
-          .map((s: { to: string; type: "offer" | "answer" | "ice"; payload: unknown; renegotiate?: boolean }) => ({
-            code,
-            from: peerId,
-            to: String(s.to),
-            type: s.type,
-            renegotiate: Boolean(s.renegotiate),
-            payload: s.payload,
-          }));
+          .map(
+            (s: {
+              to: string;
+              type: "offer" | "answer" | "ice";
+              payload: unknown;
+              renegotiate?: boolean;
+            }) => ({
+              code,
+              from: peerId,
+              to: String(s.to),
+              type: s.type,
+              renegotiate: Boolean(s.renegotiate),
+              payload: s.payload,
+            })
+          );
 
         if (docs.length > 0) {
           await MeetingSignalModel.insertMany(docs);
@@ -165,14 +196,18 @@ export async function POST(
     if (action === "event") {
       const eventType = body.eventType === "caption" ? "caption" : "reaction";
       const value = String(body.value || "").trim();
-      if (!value) return NextResponse.json({ error: "Missing event value" }, { status: 400 });
+      if (!value) {
+        return NextResponse.json({ error: "Missing event value" }, { status: 400 });
+      }
 
       const eventId = crypto.randomUUID();
+      const senderName = String(body.senderName || user?.name || "Guest").trim();
+
       await MeetingRoomEventModel.create({
         code,
         eventId,
         from: peerId,
-        senderName: String(body.senderName || user?.name || "Guest").trim(),
+        senderName,
         eventType,
         value,
       });
@@ -181,7 +216,7 @@ export async function POST(
         event: {
           id: eventId,
           from: peerId,
-          senderName: String(body.senderName || user?.name || "Guest").trim(),
+          senderName,
           eventType,
           value,
         },
@@ -232,16 +267,20 @@ export async function POST(
       const pollId = String(body.pollId || "").trim();
       const optionId = String(body.optionId || "").trim();
       const poll = await MeetingPollModel.findOne({ code, pollId });
-      if (!poll) return NextResponse.json({ error: "Poll not found" }, { status: 404 });
+      if (!poll) {
+        return NextResponse.json({ error: "Poll not found" }, { status: 404 });
+      }
 
-      poll.options = poll.options.map((opt: { id: string; text: string; voters: string[] }) => ({
-        id: opt.id,
-        text: opt.text,
-        voters:
-          opt.id === optionId
-            ? Array.from(new Set([...opt.voters, peerId]))
-            : opt.voters.filter((v: string) => v !== peerId),
-      }));
+      poll.options = poll.options.map(
+        (opt: { id: string; text: string; voters: string[] }) => ({
+          id: opt.id,
+          text: opt.text,
+          voters:
+            opt.id === optionId
+              ? Array.from(new Set([...opt.voters, peerId]))
+              : opt.voters.filter((v: string) => v !== peerId),
+        })
+      );
       poll.markModified("options");
       await poll.save();
 
@@ -255,11 +294,42 @@ export async function POST(
       });
     }
 
-    // 6. Leave Room Cleanly
+    // 6. Host Kick Participant (marks kicked=true so next heartbeat evicts them)
+    if (action === "kick") {
+      if (!access.isHost) {
+        return NextResponse.json(
+          { error: "Only the host can remove participants" },
+          { status: 403 }
+        );
+      }
+
+      const targetPeerId = String(body.targetPeerId || "").trim();
+      if (!targetPeerId || targetPeerId === peerId) {
+        return NextResponse.json({ error: "Invalid targetPeerId" }, { status: 400 });
+      }
+
+      await Promise.all([
+        MeetingPeerModel.updateOne(
+          { code, peerId: targetPeerId },
+          { $set: { kicked: true, lastSeenAt: new Date() } }
+        ),
+        MeetingSignalModel.deleteMany({
+          code,
+          $or: [{ to: targetPeerId }, { from: targetPeerId }],
+        }),
+      ]);
+
+      return NextResponse.json({ kicked: targetPeerId });
+    }
+
+    // 7. Leave Room Cleanly
     if (action === "leave") {
       await Promise.all([
         MeetingPeerModel.deleteOne({ code, peerId }),
-        MeetingSignalModel.deleteMany({ code, $or: [{ to: peerId }, { from: peerId }] }),
+        MeetingSignalModel.deleteMany({
+          code,
+          $or: [{ to: peerId }, { from: peerId }],
+        }),
       ]);
       return NextResponse.json({ left: true });
     }

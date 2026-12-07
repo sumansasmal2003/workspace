@@ -10,6 +10,7 @@ export interface IMeetingPeer extends MongooseDoc {
   camOn: boolean;
   handRaised: boolean;
   isHost: boolean;
+  kicked?: boolean;
   lastSeenAt: Date;
 }
 
@@ -24,6 +25,7 @@ const MeetingPeerSchema = new Schema<IMeetingPeer>({
   handRaised: { type: Boolean, default: false },
   isHost: { type: Boolean, default: false },
   lastSeenAt: { type: Date, default: Date.now, expires: 120 },
+  kicked: { type: Boolean, default: false }
 });
 MeetingPeerSchema.index({ code: 1, peerId: 1 }, { unique: true });
 
@@ -111,6 +113,14 @@ export const MeetingSignalModel =
 export const MeetingRoomEventModel =
   models.MeetingRoomEvent ||
   model<IMeetingRoomEvent>("MeetingRoomEvent", MeetingRoomEventSchema);
+
+  if (
+  models.MeetingPeer &&
+  (!models.MeetingPeer.schema.path("handRaised") ||
+    !models.MeetingPeer.schema.path("kicked"))
+) {
+  mongoose.deleteModel("MeetingPeer");
+}
 
 export const MeetingPollModel =
   models.MeetingPoll || model<IMeetingPoll>("MeetingPoll", MeetingPollSchema);
