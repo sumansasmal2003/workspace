@@ -1148,32 +1148,44 @@ export function useWebRTCMeeting({
   }, [store, replaceOutboundVideoTrack, pushHeartbeatNow]);
 
   const toggleScreenShare = useCallback(async () => {
-    if (screenSharing) {
-      await stopScreenShare();
-      return;
+  if (screenSharing) {
+    await stopScreenShare();
+    return;
+  }
+
+  if (
+    typeof navigator === "undefined" ||
+    !navigator.mediaDevices ||
+    typeof navigator.mediaDevices.getDisplayMedia !== "function"
+  ) {
+    setMediaError("Screen sharing isn't supported in mobile browsers. Use a desktop browser to present.");
+    return;
+  }
+
+  try {
+    const screen = await navigator.mediaDevices.getDisplayMedia({
+      video: true,
+      audio: false,
+    });
+    const screenTrack = screen.getVideoTracks()[0];
+    store.screenStream = screen;
+    store.isPresenting = true;
+    setLocalScreenStream(screen);
+    setScreenSharing(true);
+
+    await replaceOutboundVideoTrack(screenTrack, screen);
+    void pushHeartbeatNow();
+
+    screenTrack.onended = () => {
+      void stopScreenShare();
+    };
+  } catch (err) {
+    const name = err instanceof Error ? err.name : "";
+    if (name !== "NotAllowedError" && name !== "AbortError") {
+      setMediaError("Screen sharing is not supported on this device or browser.");
     }
-
-    try {
-      const screen = await navigator.mediaDevices.getDisplayMedia({
-        video: true,
-        audio: false,
-      });
-      const screenTrack = screen.getVideoTracks()[0];
-      store.screenStream = screen;
-      store.isPresenting = true;
-      setLocalScreenStream(screen);
-      setScreenSharing(true);
-
-      await replaceOutboundVideoTrack(screenTrack, screen);
-      void pushHeartbeatNow();
-
-      screenTrack.onended = () => {
-        void stopScreenShare();
-      };
-    } catch {
-      // User cancelled picker
-    }
-  }, [screenSharing, store, replaceOutboundVideoTrack, pushHeartbeatNow, stopScreenShare]);
+  }
+}, [screenSharing, store, replaceOutboundVideoTrack, pushHeartbeatNow, stopScreenShare]);
 
   const toggleRecording = useCallback(async () => {
     if (isRecording && store.recorder) {

@@ -489,10 +489,10 @@ export default function MeetRoomPage({
 
         <div className="flex items-center gap-1.5 sm:gap-2">
           {mediaError && (
-            <span className="hidden lg:inline-block rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[11px] font-medium text-amber-700">
-              {mediaError}
-            </span>
-          )}
+              <div className="mx-3 mt-2 flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800 lg:hidden">
+                <span>{mediaError}</span>
+              </div>
+            )}
           {attachedDoc?.shareToken && (
             <a
               href={`/share/doc/${attachedDoc.shareToken}`}
