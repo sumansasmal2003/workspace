@@ -19,7 +19,6 @@ import {
 import { useAutosave } from "@/hooks/useAutosave";
 import { Tooltip } from "@/components/ui/Primitives";
 import { ShareDialog } from "@/components/workspace/docs/ShareDialog";
-import { MeetDockPanel } from "@/components/workspace/docs/MeetDockPanel";
 import {
   STAGE_H,
   STAGE_W,
@@ -41,7 +40,6 @@ import {
   getSlideTransitionMotion,
 } from "@/components/workspace/slides/SlidesPresenter";
 import {
-  MeetingRecord,
   SlideComment,
   SlideDeckRecord,
   SlideElement,
@@ -85,7 +83,7 @@ export function SlidesEditor({ deck, onUpdated, onBack }: SlidesEditorProps) {
   const [gridView, setGridView] = useState(false);
   const [showNotes, setShowNotes] = useState(true);
   const [rightPanel, setRightPanel] = useState<
-    null | "themes" | "motion" | "comments" | "meet"
+    null | "themes" | "motion" | "comments"
   >("themes");
 
   // Live in-canvas Motion Preview
@@ -96,7 +94,6 @@ export function SlidesEditor({ deck, onUpdated, onBack }: SlidesEditorProps) {
   // Modals & Collaboration
   const [imageModalOpen, setImageModalOpen] = useState(false);
   const [imageUrlDraft, setImageUrlDraft] = useState("");
-  const [activeMeeting, setActiveMeeting] = useState<MeetingRecord | null>(null);
   const [showShare, setShowShare] = useState(false);
   const [presentingIndex, setPresentingIndex] = useState<number | null>(null);
   const [commentDraft, setCommentDraft] = useState("");
@@ -443,7 +440,7 @@ export function SlidesEditor({ deck, onUpdated, onBack }: SlidesEditorProps) {
     updateSelectedStyle({ zIndex: Math.max(0, (selectedEl.style.zIndex ?? 1) + delta) });
   };
 
-  /* ---------------- Theme & Meet Handlers ---------------- */
+  /* ---------------- Theme Handlers ---------------- */
 
   const applyThemeToDeck = (nextThemeId: string) => {
     const nextTheme = getSlideTheme(nextThemeId);
@@ -478,22 +475,6 @@ export function SlidesEditor({ deck, onUpdated, onBack }: SlidesEditorProps) {
     );
   };
 
-  const handleStartSlideMeet = async () => {
-    if (activeMeeting) {
-      setRightPanel("meet");
-      return;
-    }
-    const res = await fetch("/api/meetings", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title: `${title} — Presentation Call` }),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      setActiveMeeting(data.meeting);
-      setRightPanel("meet");
-    }
-  };
 
   /* ---------------- Drag & Resize Pointer Loop ---------------- */
 
@@ -655,7 +636,6 @@ export function SlidesEditor({ deck, onUpdated, onBack }: SlidesEditorProps) {
         saveStatus={saveStatus}
         unresolvedComments={unresolvedCount}
         rightPanel={rightPanel}
-        activeMeeting={activeMeeting}
         activeTheme={activeTheme}
         slideBackground={activeSlide?.background}
         selectedEl={selectedEl}
@@ -670,7 +650,6 @@ export function SlidesEditor({ deck, onUpdated, onBack }: SlidesEditorProps) {
         onToggleStar={() => setStarred((s) => !s)}
         onBack={onBack}
         onTogglePanel={(panel) => setRightPanel((p) => (p === panel ? null : panel))}
-        onStartMeet={() => void handleStartSlideMeet()}
         onPresentFromCurrent={() => setPresentingIndex(activeSlideIndex)}
         onPresentFromStart={() => setPresentingIndex(0)}
         onOpenShare={() => setShowShare(true)}
@@ -1157,7 +1136,7 @@ export function SlidesEditor({ deck, onUpdated, onBack }: SlidesEditorProps) {
           </>
         )}
 
-        {/* Right Sidebars: 23 Themes, Motion, Comments, or Live Meet */}
+        {/* Right Sidebars: 23 Themes, Motion, Comments */}
         {rightPanel === "themes" && (
           <SlidesThemesDrawer
             activeThemeId={activeTheme.id}
@@ -1331,24 +1310,6 @@ export function SlidesEditor({ deck, onUpdated, onBack }: SlidesEditorProps) {
               )}
             </div>
           </aside>
-        )}
-
-        {rightPanel === "meet" && activeMeeting && (
-          <MeetDockPanel
-            meeting={activeMeeting}
-            onEndCall={() => {
-              setActiveMeeting(null);
-              setRightPanel(null);
-            }}
-            onInsertNotes={(m) => {
-              mutateActiveSlide((s) => ({
-                ...s,
-                notes: `${s.notes ? `${s.notes}\n\n` : ""}Meeting: ${m.title} (${m.code})`,
-              }));
-              setShowNotes(true);
-            }}
-            onClose={() => setRightPanel(null)}
-          />
         )}
       </div>
 

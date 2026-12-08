@@ -8,13 +8,11 @@ import {
   CheckSquare,
   Clock,
   Download,
-  ExternalLink,
   Mail,
   MapPin,
   Repeat,
   Trash2,
   Users,
-  Video,
   X,
 } from "lucide-react";
 import { CustomDropdown } from "@/components/ui/Primitives";
@@ -72,8 +70,6 @@ export function EventModal({
   const [tag, setTag] = useState<CalendarCategory>("Work");
   const [recurrence, setRecurrence] = useState<EventRecurrence>("none");
   const [location, setLocation] = useState("");
-  const [meetCode, setMeetCode] = useState("");
-  const [creatingMeet, setCreatingMeet] = useState(false);
   const [guestInput, setGuestInput] = useState("");
   const [guests, setGuests] = useState<string[]>([]);
   const [notifyGuests, setNotifyGuests] = useState(true);
@@ -98,7 +94,6 @@ export function EventModal({
       setTag(editingEvent.tag || "Work");
       setRecurrence(editingEvent.recurrence || "none");
       setLocation(editingEvent.location || "");
-      setMeetCode(editingEvent.meetCode || "");
       setGuests(editingEvent.guests || []);
       setReminderMinutes(String(editingEvent.reminderMinutes ?? 15));
       setNotes(editingEvent.notes || "");
@@ -114,7 +109,6 @@ export function EventModal({
       setTag(initialMode === "booking" ? "Meeting" : "Work");
       setRecurrence("none");
       setLocation("");
-      setMeetCode("");
       setGuests([]);
       setGuestInput("");
       setReminderMinutes("15");
@@ -123,31 +117,6 @@ export function EventModal({
       setNotifyGuests(true);
     }
   }, [open, editingEvent, initialMode, defaultDate, defaultStartTime, defaultDurationMins]);
-
-  const handleAttachMeet = async () => {
-    if (creatingMeet) return;
-    setCreatingMeet(true);
-    try {
-      const res = await fetch("/api/meetings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: title.trim() || "Calendar Meeting",
-          scheduledDate: date,
-          scheduledTime: formatDisplayTime(startTime, false),
-        }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.meeting?.code) {
-          setMeetCode(data.meeting.code);
-          setTag("Meeting");
-        }
-      }
-    } finally {
-      setCreatingMeet(false);
-    }
-  };
 
   const addGuestEmail = () => {
     const clean = guestInput.trim().toLowerCase();
@@ -179,7 +148,6 @@ export function EventModal({
           tag,
           recurrence,
           location: location.trim(),
-          meetCode,
           guests,
           reminderMinutes: Number(reminderMinutes),
           notes: notes.trim(),
@@ -381,48 +349,6 @@ export function EventModal({
                         ]}
                       />
                     </div>
-                  </div>
-
-                  {/* Worksuite Meet Integration */}
-                  <div className="flex items-center gap-3">
-                    <Video className="h-4 w-4 shrink-0 text-slate-400" />
-                    {meetCode ? (
-                      <div className="flex flex-1 items-center justify-between rounded-xl border border-blue-200 bg-blue-50/60 px-3 py-2">
-                        <div>
-                          <p className="text-xs font-semibold text-blue-800">
-                            Worksuite Meet attached
-                          </p>
-                          <p className="font-mono text-[11px] text-blue-600">/meet/{meetCode}</p>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <a
-                            href={`/meet/${meetCode}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-blue-700"
-                          >
-                            Join <ExternalLink className="h-3 w-3" />
-                          </a>
-                          <button
-                            type="button"
-                            onClick={() => setMeetCode("")}
-                            className="rounded p-1 text-slate-400 hover:bg-white cursor-pointer"
-                          >
-                            <X className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={creatingMeet}
-                        onClick={() => void handleAttachMeet()}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60 transition-colors cursor-pointer"
-                      >
-                        <Video className="h-3.5 w-3.5" />
-                        {creatingMeet ? "Creating room..." : "Add Worksuite Meet video conferencing"}
-                      </button>
-                    )}
                   </div>
 
                   {/* Guests + Nodemailer Notification */}

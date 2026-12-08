@@ -32,7 +32,6 @@ import {
   Sparkles,
   StickyNote,
   Users,
-  Video,
 } from "lucide-react";
 import { LandingPreview } from "@/components/landing/LandingPreview";
 
@@ -49,7 +48,7 @@ interface SuiteApp {
 }
 
 const CATEGORIES: { id: AppCategory; label: string }[] = [
-  { id: "all", label: "All Apps (14)" },
+  { id: "all", label: "All Apps (13)" },
   { id: "create", label: "Create" },
   { id: "communicate", label: "Communicate" },
   { id: "organize", label: "Organize & Learn" },
@@ -64,7 +63,7 @@ const SUITE_APPS: SuiteApp[] = [
     desc: "Write proposals, specs, and notes with instant autosave, revision snapshots, inline comments, and clean PDF export.",
     icon: FileText,
     iconWrap: "bg-blue-50 text-blue-600",
-    highlights: ["Inline comments & snapshots", "Docked Meet calls", "Role-based share links"],
+    highlights: ["Inline comments & snapshots", "Clean PDF & Markdown export", "Role-based share links"],
   },
   {
     name: "Sheets",
@@ -105,15 +104,6 @@ const SUITE_APPS: SuiteApp[] = [
 
   // Communicate
   {
-    name: "Meet",
-    category: "communicate",
-    tag: "HD Video & SFU",
-    desc: "Host smooth multi-participant video calls with screen sharing, live captions, polls, reactions, and protected invite-only rooms.",
-    icon: Video,
-    iconWrap: "bg-sky-50 text-sky-600",
-    highlights: ["10–50+ participant ready", "Protected email access", "Saved chat transcripts"],
-  },
-  {
     name: "Mail",
     category: "communicate",
     tag: "Workspace Inbox",
@@ -126,10 +116,10 @@ const SUITE_APPS: SuiteApp[] = [
     name: "Chat",
     category: "communicate",
     tag: "DMs & Spaces",
-    desc: "Collaborate in real time across direct messages and team spaces with threaded replies, reactions, pinned messages, and Meet cards.",
+    desc: "Collaborate in real time across direct messages and team spaces with threaded replies, reactions, pinned messages, and file sharing.",
     icon: MessageSquare,
     iconWrap: "bg-teal-50 text-teal-600",
-    highlights: ["Team spaces & DMs", "Instant Meet launch cards", "File & link attachments"],
+    highlights: ["Team spaces & DMs", "Threads, pins & reactions", "File & link attachments"],
   },
   {
     name: "News",
@@ -146,10 +136,10 @@ const SUITE_APPS: SuiteApp[] = [
     name: "Calendar",
     category: "organize",
     tag: "Scheduling",
-    desc: "Organize your schedule across Day, Week, Month, and Agenda views with recurring events, guest invites, and auto-attached Meet rooms.",
+    desc: "Organize your schedule across Day, Week, Month, and Agenda views with recurring events, guest invites, and booking slots.",
     icon: CalendarIcon,
     iconWrap: "bg-indigo-50 text-indigo-600",
-    highlights: ["Automated guest invites", "One-click Meet links", "Desktop reminders"],
+    highlights: ["Automated guest invites", "Bookable appointment slots", "Desktop reminders"],
   },
   {
     name: "Tasks",
@@ -185,7 +175,7 @@ const SUITE_APPS: SuiteApp[] = [
     desc: "Run classes and training cohorts with join codes, announcements, classwork assignments, private feedback, and grading.",
     icon: GraduationCap,
     iconWrap: "bg-emerald-50 text-emerald-700",
-    highlights: ["Join-code enrollment", "Assignments & grading", "Integrated Meet classes"],
+    highlights: ["Join-code enrollment", "Assignments & grading", "Sheets gradebook export"],
   },
 ];
 
@@ -197,8 +187,8 @@ const SECURITY_ITEMS = [
   },
   {
     icon: Lock,
-    title: "Protected Meet Rooms",
-    desc: "Toggle between Public guest links and Protected rooms restricted to invited emails with host controls.",
+    title: "Protected Share Links",
+    desc: "Toggle between Public links and restricted access for Docs, Sheets, Slides, and Forms by invited email.",
   },
   {
     icon: Users,
@@ -208,7 +198,7 @@ const SECURITY_ITEMS = [
   {
     icon: Bell,
     title: "30-Day Trash & Live Alerts",
-    desc: "Recover soft-deleted files and folders safely for 30 days, with instant alerts for calls and deadlines.",
+    desc: "Recover soft-deleted files and folders safely for 30 days, with instant alerts for events and deadlines.",
   },
 ];
 
@@ -251,7 +241,7 @@ export function LandingPage() {
               Highlights
             </a>
             <a href="#apps" className="hover:text-slate-900 transition-colors">
-              All 14 Apps
+              All 13 Apps
             </a>
             <a href="#security" className="hover:text-slate-900 transition-colors">
               Security
@@ -313,12 +303,12 @@ export function LandingPage() {
             transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
             className="hidden xl:flex items-center gap-2 absolute left-4 top-10 rounded-2xl border border-slate-200/80 bg-white/90 px-3.5 py-2 shadow-sm backdrop-blur-md"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-50 text-sky-600">
-              <Video className="h-4 w-4" />
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+              <Presentation className="h-4 w-4" />
             </span>
             <div className="text-left">
-              <p className="text-[11px] font-bold text-slate-900">HD SFU Meet</p>
-              <p className="text-[10px] text-slate-500">10–50+ participants</p>
+              <p className="text-[11px] font-bold text-slate-900">Rich Slides</p>
+              <p className="text-[10px] text-slate-500">23 themes & motion</p>
             </div>
           </motion.div>
 
@@ -345,7 +335,7 @@ export function LandingPage() {
           >
             <span className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/90 px-3.5 py-1.5 text-[11px] font-semibold text-blue-700 shadow-2xs backdrop-blur-sm">
               <Sparkles className="h-3.5 w-3.5 text-blue-600" />
-              14 integrated apps • One unified Drive Hub
+              13 integrated apps • One unified Drive Hub
             </span>
 
             <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-6xl lg:text-[64px] lg:leading-[1.04]">
@@ -357,8 +347,8 @@ export function LandingPage() {
             </h1>
 
             <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
-              Draft in Docs, model in Sheets, present in Slides, meet in HD video, message in
-              Chat, and manage Classroom—all connected by fast search, OTP security, and
+              Draft in Docs, model in Sheets, present in Slides, sketch on Whiteboard, message
+              in Chat, and manage Classroom—all connected by fast search, OTP security, and
               role-based sharing.
             </p>
 
@@ -386,7 +376,7 @@ export function LandingPage() {
                 <Check className="h-3.5 w-3.5 text-emerald-600" /> No credit card required
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Check className="h-3.5 w-3.5 text-emerald-600" /> Instant HD Meet links
+                <Check className="h-3.5 w-3.5 text-emerald-600" /> Role-based cloud sharing
               </span>
             </div>
           </motion.div>
@@ -411,7 +401,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Infinite Seamless 14-App Marquee */}
+      {/* Infinite Seamless 13-App Marquee */}
       <section className="border-y border-slate-200/70 bg-[#F8FAFC] py-5 overflow-hidden">
         <div className="relative flex">
           <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-[#F8FAFC] to-transparent" />
@@ -466,46 +456,30 @@ export function LandingPage() {
           </motion.div>
 
           <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-12">
-            {/* Bento 1: HD SFU Meet (7 cols) */}
+            {/* Bento 1: Worksuite Slides (7 cols) */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
               transition={{ duration: 0.4 }}
-              className="group relative overflow-hidden rounded-3xl border border-slate-200/80 bg-gradient-to-br from-white via-white to-sky-50/70 p-7 lg:col-span-7"
+              className="group relative overflow-hidden rounded-3xl border border-slate-200/80 bg-gradient-to-br from-white via-white to-amber-50/70 p-7 lg:col-span-7"
             >
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-100/80 px-3 py-1 text-[11px] font-semibold text-sky-700">
-                  <Video className="h-3.5 w-3.5" /> Worksuite Meet
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100/80 px-3 py-1 text-[11px] font-semibold text-amber-800">
+                  <Presentation className="h-3.5 w-3.5" /> Worksuite Slides
                 </span>
-                {/* Animated Live Audio Bars */}
-                <div className="flex items-end gap-1 h-4">
-                  {[0.4, 0.9, 0.6, 1, 0.5].map((scale, idx) => (
-                    <motion.span
-                      key={idx}
-                      animate={{ scaleY: [0.35, scale, 0.35] }}
-                      transition={{
-                        duration: 1.1,
-                        repeat: Infinity,
-                        delay: idx * 0.12,
-                        ease: "easeInOut",
-                      }}
-                      className="h-4 w-1 origin-bottom rounded-full bg-blue-600"
-                    />
-                  ))}
-                </div>
               </div>
 
               <h3 className="mt-5 text-xl font-bold text-slate-900">
-                Crystal-clear meetings for 10–50+ participants.
+                Studio-grade decks with 23 themes & motion.
               </h3>
               <p className="mt-2 max-w-lg text-xs sm:text-sm leading-relaxed text-slate-600">
-                Powered by adaptive SFU streaming with screen sharing, live captions, polls,
-                floating reactions, and protected email-only room gates.
+                Design crisp 16:9 presentations with 11 slide layouts, 8 transitions, 15 object
+                animations, speaker notes, and fullscreen presenter mode.
               </p>
 
               <div className="mt-6 flex flex-wrap items-center gap-2">
-                {["Protected Rooms", "Docked Docs", "Live Polls", "Saved Transcripts"].map(
+                {["23 Built-in Themes", "11 Slide Layouts", "Object Animations", "Presenter Mode"].map(
                   (pill) => (
                     <span
                       key={pill}
@@ -542,8 +516,8 @@ export function LandingPage() {
                 </p>
               </div>
               <div className="mt-6 rounded-xl border border-slate-200/80 bg-white p-3 text-[11px] text-slate-500 shadow-2xs">
-                <span className="font-semibold text-slate-900">Tip:</span> Launch a new Meet
-                room or create a Doc without lifting your hands off the keyboard.
+                <span className="font-semibold text-slate-900">Tip:</span> Jump to any file or
+                create a Doc or Sheet without lifting your hands off the keyboard.
               </div>
             </motion.div>
 
@@ -594,12 +568,12 @@ export function LandingPage() {
               <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {[
                   {
-                    pair: "Docs → Meet",
-                    text: "Attach a live spec to your call and save the chat transcript.",
+                    pair: "Docs → Tasks",
+                    text: "Link active specs and spreadsheets directly to deliverables and deadlines.",
                   },
                   {
                     pair: "Calendar → Mail",
-                    text: "Auto-provision Meet links and notify guests in one click.",
+                    text: "Schedule recurring events and send automated guest invites in one click.",
                   },
                   {
                     pair: "Classroom → Forms",
@@ -631,7 +605,7 @@ export function LandingPage() {
                 The Complete Suite
               </p>
               <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-                14 focused apps, zero tab chaos.
+                13 focused apps, zero tab chaos.
               </h2>
             </div>
 
@@ -736,7 +710,7 @@ export function LandingPage() {
                 Private by architecture. Controlled by you.
               </h2>
               <p className="mt-3 text-xs sm:text-sm leading-relaxed text-slate-400">
-                Every document, meeting room, and message is protected with verified accounts,
+                Every document, spreadsheet, and message is protected with verified accounts,
                 strict owner isolation, and granular role-based sharing.
               </p>
             </div>
@@ -777,7 +751,7 @@ export function LandingPage() {
             </h2>
             <p className="mx-auto mt-3 max-w-lg text-xs sm:text-sm text-slate-600">
               Create your Worksuite Account in under a minute and start collaborating across all
-              14 integrated productivity apps.
+              13 integrated productivity apps.
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Link

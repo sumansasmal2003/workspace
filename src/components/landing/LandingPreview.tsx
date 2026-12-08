@@ -15,15 +15,12 @@ import {
   Lock,
   Mail,
   MessageSquare,
-  Mic,
-  MonitorUp,
   Pause,
   PenTool,
   Play,
   Presentation,
   Search,
   Star,
-  Video,
 } from "lucide-react";
 
 type PreviewTab =
@@ -32,7 +29,6 @@ type PreviewTab =
   | "sheets"
   | "slides"
   | "calendar"
-  | "meet"
   | "comms"
   | "whiteboard";
 
@@ -79,13 +75,6 @@ const TABS: {
     icon: CalendarIcon,
     accent: "text-indigo-600",
     barColor: "#4F46E5",
-  },
-  {
-    id: "meet",
-    label: "Meet",
-    icon: Video,
-    accent: "text-sky-600",
-    barColor: "#0284C7",
   },
   {
     id: "comms",
@@ -483,8 +472,8 @@ export function LandingPreview() {
                   </h3>
                   <p className="text-xs leading-relaxed text-slate-600">
                     All core modules share unified user identity, live autosave, inline
-                    comment threads, and instant Meet docking so teams draft specs and review
-                    them without switching apps.
+                    comment threads, and role-based sharing so teams draft specs and review
+                    them cleanly without switching apps.
                   </p>
                   <div className="rounded-lg border-l-2 border-blue-600 bg-blue-50/60 px-3.5 py-2 text-xs text-slate-700">
                     <strong>Comment (Riya):</strong> Exported the final spec to PDF and
@@ -613,9 +602,9 @@ export function LandingPreview() {
                 <div className="rounded-xl border border-slate-200/80 bg-white p-4 space-y-2.5">
                   <p className="text-xs font-semibold text-slate-900">Today&apos;s Schedule</p>
                   {[
-                    { time: "10:00 AM", title: "Weekly Product Sync", meet: true },
-                    { time: "02:30 PM", title: "Design Review — Slides v2", meet: true },
-                    { time: "04:45 PM", title: "Release Checklist Sign-off", meet: false },
+                    { time: "10:00 AM", title: "Weekly Product Sync", tag: "Recurring" },
+                    { time: "02:30 PM", title: "Design Review — Slides v2", tag: "Work" },
+                    { time: "04:45 PM", title: "Release Checklist Sign-off", tag: "Milestone" },
                   ].map((ev) => (
                     <div
                       key={ev.title}
@@ -625,11 +614,9 @@ export function LandingPreview() {
                         <p className="text-xs font-semibold text-slate-800">{ev.title}</p>
                         <p className="text-[10px] text-slate-400">{ev.time}</p>
                       </div>
-                      {ev.meet && (
-                        <span className="rounded-md bg-blue-600 px-2.5 py-1 text-[10px] font-semibold text-white">
-                          Join Meet
-                        </span>
-                      )}
+                      <span className="rounded-md bg-indigo-50 px-2.5 py-1 text-[10px] font-semibold text-indigo-700">
++                        {ev.tag}
++                      </span>
                     </div>
                   ))}
                 </div>
@@ -666,73 +653,6 @@ export function LandingPreview() {
                       </span>
                     </div>
                   ))}
-                </div>
-              </motion.div>
-            )}
-
-            {activeTab === "meet" && (
-              <motion.div
-                key="meet"
-                custom={direction}
-                variants={slideVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                className="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-xs"
-              >
-                {/* Light-Theme Meet Header */}
-                <div className="flex items-center justify-between border-b border-slate-200/80 px-4 py-2.5 text-xs">
-                  <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                    <span className="font-semibold text-slate-900">
-                      Sprint Review • abc-defg-hij
-                    </span>
-                    <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
-                      <Lock className="h-2.5 w-2.5" /> Protected
-                    </span>
-                  </div>
-                  <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700">
-                    HD SFU • 10–50+ Ready
-                  </span>
-                </div>
-
-                {/* Video Tiles Grid */}
-                <div className="grid grid-cols-3 gap-3 bg-[#F8FAFC] p-4">
-                  {[
-                    { name: "You (Host)", color: "bg-blue-600", speaking: true },
-                    { name: "Ananya", color: "bg-indigo-600", speaking: false },
-                    { name: "Vikram", color: "bg-emerald-600", speaking: false },
-                  ].map((peer) => (
-                    <div
-                      key={peer.name}
-                      className={`flex h-32 flex-col items-center justify-center rounded-xl bg-slate-900 text-white ${
-                        peer.speaking
-                          ? "ring-2 ring-blue-500 ring-offset-2"
-                          : "border border-slate-200"
-                      }`}
-                    >
-                      <div
-                        className={`flex h-10 w-10 items-center justify-center rounded-full text-xs font-bold ${peer.color}`}
-                      >
-                        {peer.name[0]}
-                      </div>
-                      <span className="mt-2 text-[11px] text-slate-300">{peer.name}</span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Light-Theme Bottom Controls */}
-                <div className="flex items-center justify-center gap-2 border-t border-slate-200/80 bg-white py-2.5">
-                  <span className="rounded-full bg-slate-100 p-2 text-slate-700">
-                    <Mic className="h-3.5 w-3.5" />
-                  </span>
-                  <span className="rounded-full bg-slate-100 p-2 text-slate-700">
-                    <Video className="h-3.5 w-3.5" />
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-3 py-1.5 text-[11px] font-semibold text-white">
-                    <MonitorUp className="h-3.5 w-3.5" /> Screen Share & Polls
-                  </span>
                 </div>
               </motion.div>
             )}
@@ -794,17 +714,17 @@ export function LandingPreview() {
                   <div className="space-y-2 text-xs">
                     <div className="rounded-lg bg-slate-50 px-3 py-2 text-slate-700">
                       <span className="font-semibold text-slate-900">Vikram:</span> Pushing
-                      the LiveKit SFU rollout now.
+                      the Q4 workspace release now.
                     </div>
                     <div className="flex items-center justify-between rounded-lg border border-blue-200 bg-blue-50/60 px-3 py-2">
                       <div>
                         <p className="text-[11px] font-semibold text-blue-900">
-                          Quick Huddle • Meet Card
+                          Product Roadmap 2027
                         </p>
-                        <p className="text-[10px] text-blue-700">Protected • 3 in call</p>
+                        <p className="text-[10px] text-blue-700">Worksuite Doc • Editor access</p>
                       </div>
                       <span className="rounded-md bg-blue-600 px-2.5 py-1 text-[10px] font-semibold text-white">
-                        Join
+                        Open
                       </span>
                     </div>
                   </div>

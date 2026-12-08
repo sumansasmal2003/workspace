@@ -15,12 +15,10 @@ import {
   Clock,
   Copy,
   Download,
-  ExternalLink,
   Plus,
   Search,
   Settings,
   Users,
-  Video,
   X,
 } from "lucide-react";
 import { CustomDropdown, Tooltip } from "@/components/ui/Primitives";
@@ -629,7 +627,7 @@ export function CalendarView({
                 </div>
                 {bookingSlots.length === 0 ? (
                   <p className="px-1 text-[11px] text-slate-400">
-                    Click + to create a bookable meeting slot.
+                    Click + to create a bookable appointment slot.
                   </p>
                 ) : (
                   <div className="space-y-1">
@@ -649,7 +647,7 @@ export function CalendarView({
                           type="button"
                           title="Copy booking details"
                           onClick={() => {
-                            const txt = `${slot.title} — ${slot.date} (${slot.startTime || slot.time})${slot.meetCode ? ` | ${window.location.origin}/meet/${slot.meetCode}` : ""}`;
+                            const txt = `${slot.title} — ${slot.date} (${slot.startTime || slot.time})`;
                             navigator.clipboard.writeText(txt).catch(() => {});
                             setCopiedBookingId(slot._id);
                             setTimeout(() => setCopiedBookingId(null), 1500);
@@ -907,14 +905,9 @@ export function CalendarView({
                                 }}
                                 className={`absolute z-10 overflow-hidden rounded-lg border border-slate-200/70 border-l-[3px] px-2 py-1 text-left shadow-2xs transition-colors cursor-pointer ${st.blockBg} ${st.blockAccent}`}
                               >
-                                <div className="flex items-center justify-between gap-1">
-                                  <p className={`truncate text-[11px] font-semibold ${st.pillText}`}>
-                                    {ev.title}
-                                  </p>
-                                  {ev.meetCode && (
-                                    <Video className="h-3 w-3 shrink-0 text-blue-600" />
-                                  )}
-                                </div>
+                                <p className={`truncate text-[11px] font-semibold ${st.pillText}`}>
++                                  {ev.title}
++                                </p>
                                 {heightPx >= 38 && (
                                   <p className="truncate text-[10px] text-slate-500">
                                     {formatDisplayTime(ev.startTime || ev.time, use24h)}
@@ -1096,18 +1089,6 @@ export function CalendarView({
                                 </div>
 
                                 <div className="flex items-center gap-2">
-                                  {ev.meetCode && (
-                                    <a
-                                      href={`/meet/${ev.meetCode}`}
-                                      target="_blank"
-                                      rel="noreferrer"
-                                      onClick={(e) => e.stopPropagation()}
-                                      className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-[11px] font-semibold text-blue-700 hover:bg-blue-100"
-                                    >
-                                      <Video className="h-3 w-3" /> Join Meet
-                                      <ExternalLink className="h-2.5 w-2.5" />
-                                    </a>
-                                  )}
                                   <button
                                     type="button"
                                     title="Download .ics"

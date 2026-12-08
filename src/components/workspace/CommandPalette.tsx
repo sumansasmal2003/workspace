@@ -15,7 +15,6 @@ import {
   Search,
   Sheet as SheetIcon,
   Star,
-  Video,
 } from "lucide-react";
 import {
   AppModule,
@@ -47,7 +46,6 @@ interface CommandPaletteProps {
   onNavigate: (app: AppModule) => void;
   onCreateDoc: () => void;
   onCreateSheet: () => void;
-  onStartInstantMeet: () => void;
   onOpenDoc: (doc: DocRecord) => void;
   onOpenSheet: (sheet: SheetRecord) => void;
   onToggleTask: (task: TaskRecord) => void;
@@ -63,7 +61,6 @@ export function CommandPalette({
   onNavigate,
   onCreateDoc,
   onCreateSheet,
-  onStartInstantMeet,
   onOpenDoc,
   onOpenSheet,
   onToggleTask,
@@ -103,16 +100,6 @@ export function CommandPalette({
         keywords: "create excel table sheet",
         run: onCreateSheet,
       },
-      {
-        id: "act-new-meet",
-        section: "Quick Actions",
-        title: "Start Instant Video Meeting",
-        subtitle: "Launch a live WebRTC room immediately",
-        icon: Video,
-        iconClass: "text-indigo-600 bg-indigo-50",
-        keywords: "call video zoom meet",
-        run: onStartInstantMeet,
-      },
     ];
 
     const navActions: PaletteItem[] = [
@@ -142,15 +129,6 @@ export function CommandPalette({
         icon: CheckSquare,
         iconClass: "text-amber-600 bg-amber-50",
         run: () => onNavigate("tasks"),
-      },
-      {
-        id: "nav-meet",
-        section: "Navigate",
-        title: "Meet Hub",
-        subtitle: "Scheduled calls & transcripts",
-        icon: Video,
-        iconClass: "text-blue-600 bg-blue-50",
-        run: () => onNavigate("meet"),
       },
     ];
 
@@ -191,19 +169,11 @@ export function CommandPalette({
       subtitle: `${ev.date} • ${ev.allDay ? "All day" : ev.startTime || ev.time}${
         ev.location ? ` • ${ev.location}` : ""
       }`,
-      badge: ev.meetCode ? "Join Meet" : ev.tag,
-      icon: ev.meetCode ? Video : CalendarIcon,
-      iconClass: ev.meetCode
-        ? "text-blue-600 bg-blue-50"
-        : "text-indigo-600 bg-indigo-50",
-      keywords: `${ev.tag} ${ev.date} ${ev.meetCode || ""}`,
-      run: () => {
-        if (ev.meetCode) {
-          window.open(`/meet/${ev.meetCode}`, "_blank", "noopener");
-        } else {
-          onNavigate("calendar");
-        }
-      },
+      badge: ev.tag,
+      icon: CalendarIcon,
+      iconClass: "text-indigo-600 bg-indigo-50",
+      keywords: `${ev.tag} ${ev.date}`,
+      run: () => onNavigate("calendar"),
     }));
 
     const taskItems: PaletteItem[] = tasks
@@ -236,7 +206,6 @@ export function CommandPalette({
     tasks,
     onCreateDoc,
     onCreateSheet,
-    onStartInstantMeet,
     onNavigate,
     onOpenDoc,
     onOpenSheet,
