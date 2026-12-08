@@ -3,6 +3,7 @@ import { connectDB } from "@/lib/mongodb";
 import { UserModel } from "@/models/User";
 import { attachSessionCookie, generateSixDigitCode, verifyPassword } from "@/lib/auth";
 import { sendAuthCodeEmail } from "@/lib/mailer";
+import { signSessionToken } from "@/lib/jwt";
 
 export async function POST(req: NextRequest) {
   try {
@@ -50,6 +51,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const sessionPayload = {
+      userId: String(user._id),
+      email: user.email,
+      name: user.name,
+    };
+    const token = await signSessionToken(sessionPayload);
+
     const res = NextResponse.json({
       user: {
         id: String(user._id),
@@ -60,11 +68,7 @@ export async function POST(req: NextRequest) {
       token,
     });
 
-    return attachSessionCookie(res, {
-      userId: String(user._id),
-      email: user.email,
-      name: user.name,
-    });
+    return attachSessionCookie(res, sessionPayload, token);
   } catch {
     return NextResponse.json({ error: "Sign in failed" }, { status: 500 });
   }
