@@ -19,7 +19,6 @@ import {
   Plus,
   Presentation,
   Search,
-  Video,
   X,
   GraduationCap,
   Newspaper,
@@ -48,7 +47,6 @@ import { SlidesEditor } from "@/components/workspace/SlidesEditor";
 import { FormsEditor } from "@/components/workspace/FormsEditor";
 import { CalendarView } from "@/components/workspace/CalendarView";
 import { TasksView } from "@/components/workspace/TasksView";
-import { MeetHubView } from "@/components/workspace/MeetHubView";
 import { CommandPalette } from "@/components/workspace/CommandPalette";
 import { NotificationCenter } from "@/components/workspace/NotificationCenter";
 import { ClassroomView } from "@/components/workspace/ClassroomView";
@@ -59,7 +57,7 @@ import { ChatView } from "@/components/workspace/ChatView";
 import { WhiteboardView } from "@/components/workspace/WhiteboardView";
 import { MailView } from "@/components/workspace/MailView";
 
-type CreateKind = "doc" | "sheet" | "slide" | "form" | "meet";
+type CreateKind = "doc" | "sheet" | "slide" | "form"
 type RecentFilter = "all" | "doc" | "sheet" | "slide" | "form";
 
 interface RecentItem {
@@ -114,12 +112,6 @@ const MODULE_META: Record<
     icon: CheckSquare,
     color: "text-amber-600",
     pillBg: "bg-amber-50 text-amber-700",
-  },
-  meet: {
-    label: "Meet",
-    icon: Video,
-    color: "text-sky-600",
-    pillBg: "bg-sky-50 text-sky-700",
   },
   classroom: {
     label: "Classroom",
@@ -680,42 +672,6 @@ const handleDeleteFormForever = useCallback(async (id: string) => {
     }
   }, []);
 
-  const handleStartInstantMeet = useCallback(async () => {
-    setCreatingKind("meet");
-    setNewMenuOpen(false);
-    try {
-      const res = await fetch("/api/meetings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: `${currentUser?.name?.split(" ")[0] || "Team"}'s Instant Meeting`,
-          hostName: currentUser?.name || "Workspace Owner",
-        }),
-      });
-      if (res.ok) {
-        const { meeting } = await res.json();
-        try {
-          localStorage.setItem(
-            `worksuite_meet_handoff_${meeting.code.toLowerCase()}`,
-            JSON.stringify({
-              name: currentUser?.name || "Workspace Owner",
-              micOn: true,
-              camOn: true,
-              audioDeviceId: "",
-              videoDeviceId: "",
-              ts: Date.now(),
-            })
-          );
-        } catch {
-          // Fall back to pre-join lobby
-        }
-        window.open(`/meet/${meeting.code}?handoff=1`, "_blank", "noopener");
-      }
-    } finally {
-      setCreatingKind(null);
-    }
-  }, [currentUser]);
-
   const handleDocUpdated = useCallback((updated: DocRecord) => {
     setDocs((prev) => prev.map((d) => (d._id === updated._id ? updated : d)));
   }, []);
@@ -838,7 +794,7 @@ const handleDeleteFormForever = useCallback(async (id: string) => {
   const navGroups: { title: string; items: AppModule[] }[] = [
     { title: "Workspace", items: ["hub", "news"] },
     { title: "Create", items: ["docs", "sheets", "slides", "forms", "keep", "whiteboard"] },
-    { title: "Collaborate", items: ["mail", "chat", "classroom", "contacts", "calendar", "tasks", "meet"] },
+    { title: "Collaborate", items: ["mail", "chat", "classroom", "contacts", "calendar", "tasks"] },
   ];
 
   const activeItemTitle = useMemo(() => {
@@ -922,7 +878,7 @@ const handleDeleteFormForever = useCallback(async (id: string) => {
             <span>{creatingKind ? "Creating..." : "New"}</span>
           </span>
           <span className="rounded-md bg-white/15 px-1.5 py-0.5 text-[10px] font-medium text-blue-50">
-            5 apps
+            4 apps
           </span>
         </button>
 
@@ -963,13 +919,6 @@ const handleDeleteFormForever = useCallback(async (id: string) => {
                   icon: ClipboardList,
                   cls: "bg-violet-50 text-violet-600",
                   run: () => void handleCreateForm(null),
-                },
-                {
-                  label: "Instant Meeting",
-                  desc: "Launch live WebRTC call",
-                  icon: Video,
-                  cls: "bg-sky-50 text-sky-600",
-                  run: () => void handleStartInstantMeet(),
                 },
               ].map((action) => {
                 const Icon = action.icon;
@@ -1480,20 +1429,6 @@ const handleDeleteFormForever = useCallback(async (id: string) => {
                   />
                 )}
 
-                {activeApp === "meet" && (
-                  <MeetHubView
-                    user={currentUser}
-                    events={events}
-                    docs={activeDocs}
-                    onEventCreated={(ev) => setEvents((prev) => [...prev, ev])}
-                    onOpenDoc={(d) => {
-                      setActiveDocId(d._id);
-                      setActiveApp("docs");
-                    }}
-                    onOpenCalendar={() => setActiveApp("calendar")}
-                  />
-                )}
-
                 {activeApp === "classroom" && (
                   <ClassroomView
                     user={currentUser}
@@ -1555,22 +1490,6 @@ const handleDeleteFormForever = useCallback(async (id: string) => {
 
                 {activeApp === "contacts" && (
                   <ContactsView
-                    onStartMeetWithContact={async (contact) => {
-                      const res = await fetch("/api/meetings", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                          title: `Meeting with ${contact.firstName} ${contact.lastName}`.trim(),
-                          hostName: currentUser?.name || "Workspace Owner",
-                          access: contact.email ? "protected" : "public",
-                          allowedEmails: contact.email ? [contact.email] : [],
-                        }),
-                      });
-                      if (res.ok) {
-                        const { meeting } = await res.json();
-                        window.open(`/meet/${meeting.code}`, "_blank", "noopener");
-                      }
-                    }}
                     onOpenCalendar={() => setActiveApp("calendar")}
                   />
                 )}
@@ -1667,7 +1586,6 @@ const handleDeleteFormForever = useCallback(async (id: string) => {
         onNavigate={(app) => setActiveApp(app)}
         onCreateDoc={() => void handleCreateDoc(null)}
         onCreateSheet={() => void handleCreateSheet(null)}
-        onStartInstantMeet={() => void handleStartInstantMeet()}
         onOpenDoc={(d) => {
           setActiveDocId(d._id);
           setActiveApp("docs");

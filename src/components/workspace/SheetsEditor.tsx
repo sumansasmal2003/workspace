@@ -41,10 +41,8 @@ import {
   parseCellId,
 } from "@/components/workspace/sheets/formulaEngine";
 import { ShareDialog } from "@/components/workspace/docs/ShareDialog";
-import { MeetDockPanel } from "@/components/workspace/docs/MeetDockPanel";
 import {
   CellStyle,
-  MeetingRecord,
   MergedRegion,
   SheetChart,
   SheetComment,
@@ -145,8 +143,7 @@ export function SheetsEditor({ sheet, onUpdated, onBack }: SheetsEditorProps) {
   const [zoom, setZoom] = useState("1");
   const [showFormulas, setShowFormulas] = useState(false);
   const [paintStyle, setPaintStyle] = useState<CellStyle | null>(null);
-  const [rightPanel, setRightPanel] = useState<null | "comments" | "charts" | "meet">(null);
-  const [activeMeeting, setActiveMeeting] = useState<MeetingRecord | null>(null);
+  const [rightPanel, setRightPanel] = useState<null | "comments" | "charts">(null);
   const [showTemplates, setShowTemplates] = useState(false);
   const [showShare, setShowShare] = useState(false);
   const [showFind, setShowFind] = useState(false);
@@ -663,38 +660,6 @@ export function SheetsEditor({ sheet, onUpdated, onBack }: SheetsEditorProps) {
     }));
   };
 
-  // Meet Handlers
-  const handleStartInstantMeeting = async () => {
-    if (activeMeeting) {
-      setRightPanel("meet");
-      return;
-    }
-    const res = await fetch("/api/meetings", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title: `${title} — Sheet Call` }),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      setActiveMeeting(data.meeting);
-      setRightPanel("meet");
-    }
-  };
-
-  const handleJoinMeetingCode = async (code: string): Promise<string | null> => {
-    try {
-      const res = await fetch(`/api/meetings/${encodeURIComponent(code.toLowerCase())}`);
-      if (!res.ok) return "Meeting code not found";
-      const data = await res.json();
-      if (!data.meeting) return "Meeting code not found";
-      setActiveMeeting(data.meeting);
-      setRightPanel("meet");
-      return null;
-    } catch {
-      return "Could not connect to meeting";
-    }
-  };
-
   // Keyboard Grid Navigation
   const handleGridKeyDown = async (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (editingCell) return;
@@ -1063,7 +1028,6 @@ export function SheetsEditor({ sheet, onUpdated, onBack }: SheetsEditorProps) {
     { id: "formulas", label: showFormulas ? "Hide formulas" : "Show formulas", category: "View", run: () => setShowFormulas((s) => !s) },
     { id: "templates", label: "Open stylish templates gallery", category: "Design", run: () => setShowTemplates(true) },
     { id: "share", label: "Share spreadsheet", category: "Collaborate", run: () => setShowShare(true) },
-    { id: "meet", label: "Start live video meeting", category: "Collaborate", run: () => { void handleStartInstantMeeting(); } },
   ];
 
   const activeCellStyle = activeTab.styles?.[activeCellId] ?? {};
@@ -1110,7 +1074,6 @@ export function SheetsEditor({ sheet, onUpdated, onBack }: SheetsEditorProps) {
         freezeHeader={activeTab.freezeHeader}
         bandedRows={Boolean(activeTab.bandedRows)}
         filterEnabled={Boolean(activeTab.filterEnabled)}
-        activeMeeting={activeMeeting}
         onTitleChange={setTitle}
         onToggleStar={() => setStarred((s) => !s)}
         onBack={onBack}
@@ -1144,8 +1107,6 @@ export function SheetsEditor({ sheet, onUpdated, onBack }: SheetsEditorProps) {
         onExportXlsx={handleExportXlsx}
         onExportCsv={handleExportCsv}
         onPrint={() => window.print()}
-        onStartInstantMeeting={handleStartInstantMeeting}
-        onJoinMeetingCode={handleJoinMeetingCode}
       />
 
       {/* Exact Google Sheets Pill Toolbar */}
@@ -1594,7 +1555,7 @@ export function SheetsEditor({ sheet, onUpdated, onBack }: SheetsEditorProps) {
           </div>
         </div>
 
-        {/* Right Dock Panels: Comments, Charts, or Live Meet */}
+        {/* Right Dock Panels: Comments, Charts */}
         {rightPanel === "comments" && (
           <SheetsCommentsDrawer
             comments={comments}
@@ -1639,52 +1600,6 @@ export function SheetsEditor({ sheet, onUpdated, onBack }: SheetsEditorProps) {
             onAddChart={handleAddChart}
             onUpdateChart={handleUpdateChart}
             onDeleteChart={handleDeleteChart}
-            onClose={() => setRightPanel(null)}
-          />
-        )}
-
-        {rightPanel === "meet" && activeMeeting && (
-          <MeetDockPanel
-            meeting={activeMeeting}
-            onEndCall={() => {
-              setActiveMeeting(null);
-              setRightPanel(null);
-            }}
-            onInsertNotes={(m) => {
-              const id = `sheet-${Date.now()}`;
-              setTabs((prev) => [
-                ...prev,
-                {
-                  id,
-                  name: "Call Notes",
-                  cells: {
-                    A1: "Meeting",
-                    B1: m.title,
-                    A2: "Room Code",
-                    B2: m.code,
-                    A3: "Date",
-                    B3: new Date().toLocaleDateString(),
-                    A5: "Action Item",
-                    B5: "Owner",
-                    C5: "Status",
-                  },
-                  styles: {},
-                  colWidths: { A: 200, B: 220, C: 140 },
-                  merges: [],
-                  charts: [],
-                  filterEnabled: false,
-                  columnFilters: {},
-                  rowCount: 30,
-                  colCount: 10,
-                  freezeHeader: true,
-                  themeId: "ocean",
-                  bandedRows: true,
-                  showGridlines: true,
-                  highlightTotalRow: false,
-                },
-              ]);
-              setActiveTabId(id);
-            }}
             onClose={() => setRightPanel(null)}
           />
         )}

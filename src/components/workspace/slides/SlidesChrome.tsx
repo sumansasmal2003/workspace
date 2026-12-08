@@ -39,7 +39,6 @@ import {
   Type,
   Underline,
   Undo2,
-  Video,
   X,
 } from "lucide-react";
 import { CustomDropdown, Tooltip } from "@/components/ui/Primitives";
@@ -50,7 +49,6 @@ import {
 } from "@/components/workspace/slides/slideThemes";
 import { ThemeDecorationLayer } from "@/components/workspace/slides/SlidesPresenter";
 import {
-  MeetingRecord,
   SlideElement,
   SlideElementStyle,
   SlideLayoutKind,
@@ -73,7 +71,6 @@ type SlideMenuName =
   | "Slide"
   | "Arrange"
   | "Tools"
-  | "Extensions"
   | "Help";
 
 interface SlidesChromeProps {
@@ -81,8 +78,7 @@ interface SlidesChromeProps {
   starred: boolean;
   saveStatus: "Saved" | "Saving..." | "Error";
   unresolvedComments: number;
-  rightPanel: null | "themes" | "motion" | "comments" | "meet";
-  activeMeeting: MeetingRecord | null;
+  rightPanel: null | "themes" | "motion" | "comments";
   activeTheme: SlideTheme;
   slideBackground?: string;
   selectedEl: SlideElement | null;
@@ -96,8 +92,7 @@ interface SlidesChromeProps {
   onTitleChange: (val: string) => void;
   onToggleStar: () => void;
   onBack: () => void;
-  onTogglePanel: (panel: "themes" | "motion" | "comments" | "meet") => void;
-  onStartMeet: () => void;
+  onTogglePanel: (panel: "themes" | "motion" | "comments") => void;
   onPresentFromCurrent: () => void;
   onPresentFromStart: () => void;
   onOpenShare: () => void;
@@ -226,9 +221,6 @@ export function SlidesChrome(props: SlidesChromeProps) {
       { label: "Open Speaker Notes", onClick: props.onToggleNotes },
       { label: "Open Comments", onClick: () => props.onTogglePanel("comments") },
     ],
-    Extensions: [
-      { label: "Present live in Worksuite Meet", onClick: props.onStartMeet },
-    ],
     Help: [
       { label: "Keyboard shortcuts (Ctrl+Z, Ctrl+D, Del)", onClick: () => {} },
     ],
@@ -243,7 +235,6 @@ export function SlidesChrome(props: SlidesChromeProps) {
     "Slide",
     "Arrange",
     "Tools",
-    "Extensions",
     "Help",
   ];
 
@@ -300,7 +291,7 @@ export function SlidesChrome(props: SlidesChromeProps) {
               </span>
             </div>
 
-            {/* 10-Item Google Slides Menu Bar */}
+            {/* 9-Item Google Slides Menu Bar */}
             <div ref={menuBarRef} className="mt-0.5 flex flex-wrap items-center gap-0.5">
               {menuNames.map((name) => {
                 const isOpen = openMenu === name;
@@ -369,7 +360,7 @@ export function SlidesChrome(props: SlidesChromeProps) {
           </div>
         </div>
 
-        {/* Right Header Controls: Comments, Meet, Split Slideshow, Share */}
+        {/* Right Header Controls: Comments, Split Slideshow, Share */}
         <div className="flex shrink-0 items-center gap-1.5">
           <Tooltip label="Open comment history">
             <button
@@ -384,23 +375,6 @@ export function SlidesChrome(props: SlidesChromeProps) {
               <MessageSquare className="h-[18px] w-[18px]" />
               {props.unresolvedComments > 0 && (
                 <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-blue-600" />
-              )}
-            </button>
-          </Tooltip>
-
-          <Tooltip label="Present in Worksuite Meet">
-            <button
-              type="button"
-              onClick={props.onStartMeet}
-              className={`relative rounded-full p-2 transition-colors cursor-pointer ${
-                props.rightPanel === "meet" || props.activeMeeting
-                  ? "bg-emerald-50 text-emerald-700"
-                  : "text-slate-600 hover:bg-slate-100"
-              }`}
-            >
-              <Video className="h-[18px] w-[18px]" />
-              {props.activeMeeting && (
-                <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
               )}
             </button>
           </Tooltip>

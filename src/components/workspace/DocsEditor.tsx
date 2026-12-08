@@ -49,12 +49,10 @@ import {
   VersionHistoryDrawer,
 } from "@/components/workspace/docs/DocsPanels";
 import { ShareDialog } from "@/components/workspace/docs/ShareDialog";
-import { MeetDockPanel } from "@/components/workspace/docs/MeetDockPanel";
 import {
   DocComment,
   DocRecord,
   DocRevision,
-  MeetingRecord,
   PageSetup,
 } from "@/types/workspace";
 
@@ -89,9 +87,8 @@ export function DocsEditor({ doc, onUpdated, onBack }: DocsEditorProps) {
 
   // Panels & Modals
   const [rightPanel, setRightPanel] = useState<
-    null | "comments" | "history" | "spellcheck" | "meet"
+    null | "comments" | "history" | "spellcheck"
   >(null);
-  const [activeMeeting, setActiveMeeting] = useState<MeetingRecord | null>(null);
   const [showFind, setShowFind] = useState(false);
   const [showPageSetup, setShowPageSetup] = useState(false);
   const [showSpecialChars, setShowSpecialChars] = useState(false);
@@ -314,63 +311,6 @@ export function DocsEditor({ doc, onUpdated, onBack }: DocsEditorProps) {
     setIsDictating(true);
   }, [editor, isDictating]);
 
-  const handleStartInstantMeeting = useCallback(async () => {
-    if (activeMeeting) {
-      setRightPanel("meet");
-      return;
-    }
-    const res = await fetch("/api/meetings", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title: `${title} — Call`, docId: doc._id }),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      setActiveMeeting(data.meeting);
-      setRightPanel("meet");
-    }
-  }, [activeMeeting, title, doc._id]);
-
-  const handleJoinMeetingCode = useCallback(async (code: string): Promise<string | null> => {
-    try {
-      const res = await fetch(`/api/meetings/${encodeURIComponent(code.toLowerCase())}`);
-      if (!res.ok) return "Meeting code not found";
-      const data = await res.json();
-      if (!data.meeting) return "Meeting code not found";
-      setActiveMeeting(data.meeting);
-      setRightPanel("meet");
-      return null;
-    } catch {
-      return "Could not connect to meeting";
-    }
-  }, []);
-
-  const handleScheduleMeeting = useCallback(
-    async (scheduledDate: string, scheduledTime: string) => {
-      const res = await fetch("/api/meetings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: `${title} — Review`,
-          docId: doc._id,
-          scheduledDate,
-          scheduledTime,
-        }),
-      });
-      if (res.ok && editor) {
-        const { meeting } = await res.json();
-        editor
-          .chain()
-          .focus()
-          .insertContent(
-            `<blockquote><strong>Scheduled Meeting:</strong> ${meeting.title} on ${scheduledDate} at ${scheduledTime} — Code: <code>${meeting.code}</code></blockquote>`
-          )
-          .run();
-      }
-    },
-    [title, doc._id, editor]
-  );
-
   const handleFindReplace = (find: string, replace: string, all: boolean): number => {
     if (!editor || !find) return 0;
     const html = editor.getHTML();
@@ -452,11 +392,10 @@ export function DocsEditor({ doc, onUpdated, onBack }: DocsEditorProps) {
       { id: "wordcount", label: "Word count", category: "Tools", shortcut: "Ctrl+Shift+C", run: () => setShowWordCount(true) },
       { id: "spellcheck", label: "Spelling & grammar check", category: "Tools", run: () => setRightPanel("spellcheck") },
       { id: "voice", label: isDictating ? "Stop voice typing" : "Start voice typing", category: "Tools", run: handleToggleDictation },
-      { id: "meet", label: "Start live video meeting", category: "Collaborate", run: () => { void handleStartInstantMeeting(); } },
       { id: "share", label: "Share document", category: "Collaborate", run: () => setShowShare(true) },
       { id: "history", label: "Open version history", category: "File", run: () => setRightPanel("history") },
     ];
-  }, [editor, doc._id, pageless, showRuler, isDictating, handleToggleDictation, handleStartInstantMeeting]);
+  }, [editor, doc._id, pageless, showRuler, isDictating, handleToggleDictation]);
 
   const marginPadding = {
     narrow: "px-8 py-9",
@@ -489,7 +428,6 @@ export function DocsEditor({ doc, onUpdated, onBack }: DocsEditorProps) {
         readOnly={readOnly}
         spellcheckEnabled={spellcheckEnabled}
         isDictating={isDictating}
-        activeMeeting={activeMeeting}
         onTitleChange={setTitle}
         onToggleStar={() => setStarred((s) => !s)}
         onBack={onBack}
@@ -512,9 +450,6 @@ export function DocsEditor({ doc, onUpdated, onBack }: DocsEditorProps) {
         onDownloadTxt={handleDownloadTxt}
         onPrint={() => window.print()}
         onInsertTemplate={handleInsertTemplate}
-        onStartInstantMeeting={handleStartInstantMeeting}
-        onJoinMeetingCode={handleJoinMeetingCode}
-        onScheduleMeeting={handleScheduleMeeting}
       />
 
       {/* Google Docs Pill Toolbar */}
@@ -711,26 +646,6 @@ export function DocsEditor({ doc, onUpdated, onBack }: DocsEditorProps) {
               )}
             </div>
           </aside>
-        )}
-
-        {rightPanel === "meet" && activeMeeting && (
-          <MeetDockPanel
-            meeting={activeMeeting}
-            onEndCall={() => {
-              setActiveMeeting(null);
-              setRightPanel(null);
-            }}
-            onInsertNotes={(m) => {
-              editor
-                .chain()
-                .focus()
-                .insertContent(
-                  `<h2>Meeting Notes — ${m.title}</h2><p><strong>Code:</strong> ${m.code} &nbsp;|&nbsp; <strong>Date:</strong> ${new Date().toLocaleDateString()}</p><ul><li>Key discussion points...</li><li>Action items...</li></ul>`
-                )
-                .run();
-            }}
-            onClose={() => setRightPanel(null)}
-          />
         )}
       </div>
 

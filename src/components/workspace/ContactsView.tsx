@@ -25,7 +25,6 @@ import {
   Upload,
   UserPlus,
   Users,
-  Video,
   X,
 } from "lucide-react";
 import { CustomDropdown, Tooltip } from "@/components/ui/Primitives";
@@ -102,12 +101,10 @@ function parseCsvContacts(text: string): Record<string, string>[] {
 }
 
 interface ContactsViewProps {
-  onStartMeetWithContact?: (contact: ContactRecord) => Promise<void>;
   onOpenCalendar?: () => void;
 }
 
 export function ContactsView({
-  onStartMeetWithContact,
   onOpenCalendar,
 }: ContactsViewProps) {
   const [contacts, setContacts] = useState<ContactRecord[]>([]);
@@ -404,7 +401,7 @@ export function ContactsView({
                 Worksuite Contacts
               </h1>
               <p className="text-[11px] text-slate-500">
-                Unified people directory synced across Share, Meet, Calendar, and Classroom
+                Unified people directory synced across Share, Calendar, and Classroom
               </p>
             </div>
           </div>
@@ -977,7 +974,7 @@ export function ContactsView({
                 </div>
 
                 {/* Cross-App Quick Actions */}
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   {selectedContact.email && (
                     <a
                       href={`mailto:${selectedContact.email}`}
@@ -985,15 +982,6 @@ export function ContactsView({
                     >
                       <Mail className="h-4 w-4 text-blue-600" /> Email
                     </a>
-                  )}
-                  {onStartMeetWithContact && (
-                    <button
-                      type="button"
-                      onClick={() => void onStartMeetWithContact(selectedContact)}
-                      className="flex flex-col items-center gap-1 rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 text-[11px] font-semibold text-slate-700 hover:border-blue-300 hover:bg-blue-50/40 hover:text-blue-700 cursor-pointer"
-                    >
-                      <Video className="h-4 w-4 text-sky-600" /> Start Meet
-                    </button>
                   )}
                   {onOpenCalendar && (
                     <button

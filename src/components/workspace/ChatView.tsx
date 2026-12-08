@@ -21,7 +21,6 @@ import {
   Star,
   Trash2,
   Users,
-  Video,
   X,
 } from "lucide-react";
 import { Tooltip } from "@/components/ui/Primitives";
@@ -246,46 +245,6 @@ export function ChatView({
         )
       );
     }
-  };
-
-  const handleStartRoomMeet = async () => {
-    if (!activeRoom) return;
-    const roomTitle = `${getRoomDisplayName(activeRoom)} — Live Huddle`;
-    const memberEmails = activeRoom.members
-      .map((m) => m.email.toLowerCase())
-      .filter((e) => e !== user?.email?.toLowerCase());
-
-    const meetRes = await fetch("/api/meetings", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title: roomTitle,
-        hostName: user?.name || "Workspace User",
-        access: memberEmails.length > 0 ? "protected" : "public",
-        allowedEmails: memberEmails,
-      }),
-    });
-    if (!meetRes.ok) return;
-    const { meeting } = await meetRes.json();
-
-    const msgRes = await fetch(`/api/chat/${activeRoom._id}/messages`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        text: "Started a Worksuite Meet call — join below:",
-        meetCard: {
-          code: meeting.code,
-          title: roomTitle,
-          access: meeting.access || "protected",
-        },
-      }),
-    });
-    if (msgRes.ok) {
-      const { message } = await msgRes.json();
-      setMessages((prev) => [...prev, message]);
-      void loadRooms(true);
-    }
-    window.open(`/meet/${meeting.code}`, "_blank", "noopener");
   };
 
   const handleReact = async (messageId: string, emoji: string, inThread = false) => {
@@ -533,7 +492,7 @@ export function ChatView({
             Welcome to Worksuite Chat
           </h2>
           <p className="max-w-xs text-xs text-slate-500">
-            Start a direct message with a contact or create a team Space to collaborate on Docs, Sheets, and live Meet calls.
+            Start a direct message with a contact or create a team Space to collaborate on Docs, Sheets, Slides, and Forms.
           </p>
           <div className="mt-2 flex items-center gap-2">
             <button
@@ -645,15 +604,6 @@ export function ChatView({
                   <Users className="h-4 w-4" />
                 </button>
               </Tooltip>
-
-              <button
-                type="button"
-                onClick={() => void handleStartRoomMeet()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer"
-              >
-                <Video className="h-3.5 w-3.5" />
-                <span className="hidden md:inline">Start Meet</span>
-              </button>
 
               <Tooltip label="Delete or leave">
                 <button
@@ -788,28 +738,6 @@ export function ChatView({
                               </button>
                             );
                           })}
-                        </div>
-                      )}
-
-                      {/* Embedded Meet Video Call Card */}
-                      {msg.meetCard && (
-                        <div className="mt-1.5 flex max-w-sm items-center justify-between gap-3 rounded-xl border border-blue-200/80 bg-blue-50/70 px-4 py-3">
-                          <div className="min-w-0">
-                            <p className="truncate text-xs font-bold text-slate-900">
-                              {msg.meetCard.title}
-                            </p>
-                            <p className="font-mono text-[10px] text-slate-500">
-                              Code: {msg.meetCard.code}
-                            </p>
-                          </div>
-                          <a
-                            href={`/meet/${msg.meetCard.code}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="shrink-0 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
-                          >
-                            Join Meet
-                          </a>
                         </div>
                       )}
 

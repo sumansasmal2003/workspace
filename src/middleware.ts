@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/jwt";
 
 const AUTH_PAGES = ["/login", "/signup", "/forgot-password"];
-const PUBLIC_PREFIXES = ["/share/", "/meet/", "/api/auth/", "/api/share/", "/api/meetings/", "/api/public/forms/", "/api/mail/inbound",];
+const PUBLIC_PREFIXES = ["/share/", "/api/auth/", "/api/share/", "/api/public/forms/", "/api/mail/inbound",];
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;

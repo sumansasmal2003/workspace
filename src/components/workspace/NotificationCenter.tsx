@@ -10,11 +10,9 @@ import {
   CheckCheck,
   CheckCircle2,
   Clock,
-  ExternalLink,
   FileSpreadsheet,
   FileText,
   Users,
-  Video,
 } from "lucide-react";
 import { parseTimeToMinutes, toLocalISO } from "@/components/workspace/calendar/calendarUtils";
 import { formatRelativeDateChip, normalizeDateISO } from "@/components/workspace/tasks/taskUtils";
@@ -143,14 +141,10 @@ export function NotificationCenter({
           kind: "event",
           urgent: isImminent,
           title: ev.title,
-          detail: `${timingLabel}${ev.location ? ` • ${ev.location}` : ""}`,
+          detail: "View",
           actionLabel: ev.meetCode ? "Join Meet" : "View",
           onAction: () => {
-            if (ev.meetCode) {
-              window.open(`/meet/${ev.meetCode}`, "_blank", "noopener");
-            } else {
-              onOpenCalendar();
-            }
+            onOpenCalendar();
             setOpen(false);
           },
         });
@@ -353,7 +347,7 @@ export function NotificationCenter({
                   <CheckCircle2 className="mb-2 h-7 w-7 text-emerald-500/70" />
                   <p className="text-xs font-semibold text-slate-700">You&apos;re all caught up</p>
                   <p className="mt-0.5 text-[11px] text-slate-400">
-                    Upcoming meetings, overdue tasks, and shared files appear here.
+                    Upcoming events, overdue tasks, and shared files appear here.
                   </p>
                 </div>
               ) : (
@@ -382,11 +376,7 @@ export function NotificationCenter({
                         }`}
                       >
                         {n.kind === "event" ? (
-                          n.actionLabel === "Join Meet" ? (
-                            <Video className="h-4 w-4" />
-                          ) : (
-                            <CalendarIcon className="h-4 w-4" />
-                          )
+                          <CalendarIcon className="h-4 w-4" />
                         ) : n.kind === "task" ? (
                           <Clock className="h-4 w-4" />
                         ) : n.id.includes("sheet") ? (
@@ -419,9 +409,6 @@ export function NotificationCenter({
                           {n.actionLabel && (
                             <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-700">
                               {n.actionLabel}
-                              {n.actionLabel === "Join Meet" && (
-                                <ExternalLink className="h-2.5 w-2.5" />
-                              )}
                             </span>
                           )}
 

@@ -12,11 +12,9 @@ import {
   Search,
   Sheet as SheetIcon,
   Star,
-  Video,
   X,
 } from "lucide-react";
 import { Tooltip } from "@/components/ui/Primitives";
-import { MeetingRecord } from "@/types/workspace";
 
 export type SheetMenuName =
   | "File"
@@ -50,17 +48,16 @@ export interface SheetsMenuBarProps {
   starred: boolean;
   saveStatus: "Saved" | "Saving..." | "Error";
   unreadComments: number;
-  rightPanel: null | "comments" | "charts" | "meet";
+  rightPanel: null | "comments" | "charts";
   showGridlines: boolean;
   showFormulas: boolean;
   freezeHeader: boolean;
   bandedRows: boolean;
   filterEnabled: boolean;
-  activeMeeting: MeetingRecord | null;
   onTitleChange: (val: string) => void;
   onToggleStar: () => void;
   onBack: () => void;
-  onTogglePanel: (panel: "comments" | "charts" | "meet") => void;
+  onTogglePanel: (panel: "comments" | "charts") => void;
   onOpenShare: () => void;
   onOpenTemplates: () => void;
   onOpenFind: () => void;
@@ -86,8 +83,6 @@ export interface SheetsMenuBarProps {
   onExportXlsx: () => void;
   onExportCsv: () => void;
   onPrint: () => void;
-  onStartInstantMeeting: () => Promise<void> | void;
-  onJoinMeetingCode: (code: string) => Promise<string | null>;
 }
 
 export function SheetsMenuBar({
@@ -101,7 +96,6 @@ export function SheetsMenuBar({
   freezeHeader,
   bandedRows,
   filterEnabled,
-  activeMeeting,
   onTitleChange,
   onToggleStar,
   onBack,
@@ -131,31 +125,23 @@ export function SheetsMenuBar({
   onExportXlsx,
   onExportCsv,
   onPrint,
-  onStartInstantMeeting,
-  onJoinMeetingCode,
 }: SheetsMenuBarProps) {
   const [openMenu, setOpenMenu] = useState<SheetMenuName | null>(null);
-  const [meetOpen, setMeetOpen] = useState(false);
   const [shareDropOpen, setShareDropOpen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
-  const [joinCode, setJoinCode] = useState("");
-  const [joinErr, setJoinErr] = useState("");
 
   const menuBarRef = useRef<HTMLDivElement>(null);
-  const meetRef = useRef<HTMLDivElement>(null);
   const shareRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
       if (menuBarRef.current && !menuBarRef.current.contains(e.target as Node)) setOpenMenu(null);
-      if (meetRef.current && !meetRef.current.contains(e.target as Node)) setMeetOpen(false);
       if (shareRef.current && !shareRef.current.contains(e.target as Node)) setShareDropOpen(false);
     };
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setOpenMenu(null);
-        setMeetOpen(false);
         setShareDropOpen(false);
       }
     };
@@ -237,7 +223,6 @@ export function SheetsMenuBar({
     ],
     Extensions: [
       { label: "Load stylish Excel templates", onClick: onOpenTemplates },
-      { label: "Start live video review call", onClick: () => { void onStartInstantMeeting(); } },
     ],
     Help: [
       { label: "Search the menus", shortcut: "Alt+/", onClick: onOpenSearchMenus },
@@ -361,7 +346,7 @@ export function SheetsMenuBar({
         </div>
       </div>
 
-      {/* Right: Comments, Meet, and Split-Pill Share Button */}
+      {/* Right: Comments and Split-Pill Share Button */}
       <div className="flex shrink-0 items-center gap-1.5">
         <Tooltip label="Open comment history">
           <button
@@ -379,92 +364,6 @@ export function SheetsMenuBar({
             )}
           </button>
         </Tooltip>
-
-        {/* Meet Dropdown */}
-        <div ref={meetRef} className="relative">
-          <Tooltip label={activeMeeting ? "Active call" : "Join or start a call"}>
-            <button
-              type="button"
-              onClick={() => {
-                setJoinErr("");
-                setMeetOpen((s) => !s);
-              }}
-              className={`relative inline-flex items-center gap-1 rounded-full px-2.5 py-2 transition-colors cursor-pointer ${
-                rightPanel === "meet" || activeMeeting
-                  ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                  : "text-slate-600 hover:bg-slate-100"
-              }`}
-            >
-              <Video className="h-[18px] w-[18px]" />
-              <ChevronDown className="h-3 w-3 opacity-70" />
-              {activeMeeting && (
-                <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              )}
-            </button>
-          </Tooltip>
-
-          <AnimatePresence>
-            {meetOpen && (
-              <motion.div
-                initial={{ opacity: 0, y: 4, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 4, scale: 0.98 }}
-                transition={{ duration: 0.12 }}
-                className="absolute right-0 top-full mt-1.5 z-50 w-72 rounded-xl border border-slate-200 bg-white p-3.5 shadow-xl space-y-3"
-              >
-                <div>
-                  <p className="text-xs font-semibold text-slate-900">Worksuite Meet</p>
-                  <p className="text-[11px] text-slate-400">
-                    Review this spreadsheet live over video
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await onStartInstantMeeting();
-                    setMeetOpen(false);
-                  }}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 py-2 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer"
-                >
-                  <Video className="h-3.5 w-3.5" />
-                  {activeMeeting ? "Re-open Active Call" : "Start a new meeting"}
-                </button>
-                <form
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    if (!joinCode.trim()) return;
-                    const err = await onJoinMeetingCode(joinCode.trim());
-                    if (err) setJoinErr(err);
-                    else {
-                      setJoinCode("");
-                      setMeetOpen(false);
-                    }
-                  }}
-                  className="space-y-1.5"
-                >
-                  <div className="flex gap-1.5">
-                    <input
-                      value={joinCode}
-                      onChange={(e) => {
-                        setJoinCode(e.target.value);
-                        setJoinErr("");
-                      }}
-                      placeholder="Code (abc-defg-hij)"
-                      className="flex-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs focus:border-blue-500 focus:outline-none"
-                    />
-                    <button
-                      type="submit"
-                      className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-50 cursor-pointer"
-                    >
-                      Join
-                    </button>
-                  </div>
-                  {joinErr && <p className="text-[11px] text-rose-600">{joinErr}</p>}
-                </form>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
 
         {/* Google Sheets Split-Pill Share Button */}
         <div ref={shareRef} className="relative ml-1 inline-flex items-center">

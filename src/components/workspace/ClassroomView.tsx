@@ -19,7 +19,6 @@ import {
   Trash2,
   UserPlus,
   Users,
-  Video,
 } from "lucide-react";
 import { Tooltip } from "@/components/ui/Primitives";
 import { WorkspaceUser } from "@/components/workspace/AccountMenu";
@@ -227,38 +226,6 @@ export function ClassroomView({
     }
   };
 
-  const handleLaunchClassMeet = async () => {
-    if (!activeClass) return;
-    if (activeClass.meetCode) {
-      window.open(`/meet/${activeClass.meetCode}`, "_blank", "noopener");
-      return;
-    }
-    if (activeClass.myRole !== "teacher") return;
-
-    const createRes = await fetch("/api/meetings", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title: `${activeClass.name} — Live Class`,
-        hostName: user?.name || activeClass.teacherName,
-        access: "public",
-      }),
-    });
-    if (!createRes.ok) return;
-    const { meeting } = await createRes.json();
-
-    const patchRes = await fetch(`/api/classroom/${activeClass._id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ meetCode: meeting.code }),
-    });
-    if (patchRes.ok) {
-      const { classroom } = await patchRes.json();
-      setActiveClass(classroom);
-      window.open(`/meet/${meeting.code}`, "_blank", "noopener");
-    }
-  };
-
   const handleExportGradebook = async () => {
     if (!activeClass || exportingGrades) return;
     setExportingGrades(true);
@@ -316,7 +283,7 @@ export function ClassroomView({
                 Worksuite Classroom
               </h1>
               <p className="mt-0.5 text-xs text-slate-500">
-                Teach courses, post assignments with Docs & Forms, run live Meet classes, and grade in one place.
+                Teach courses, post assignments with Docs & Forms, and grade in one place.
               </p>
             </div>
 
@@ -587,17 +554,6 @@ export function ClassroomView({
                         .join(" • ")}
                     </p>
                   </div>
-
-                  {(activeClass.meetCode || isTeacher) && (
-                    <button
-                      type="button"
-                      onClick={() => void handleLaunchClassMeet()}
-                      className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-slate-900 shadow-xs hover:bg-slate-50 cursor-pointer"
-                    >
-                      <Video className="h-4 w-4 text-blue-600" />
-                      {activeClass.meetCode ? "Join Class Meet" : "Generate Meet Link"}
-                    </button>
-                  )}
                 </div>
 
                 <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">

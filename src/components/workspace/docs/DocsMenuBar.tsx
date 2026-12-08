@@ -5,7 +5,6 @@ import { Editor } from "@tiptap/react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Check,
-  ChevronDown,
   Cloud,
   FileText,
   History,
@@ -16,7 +15,6 @@ import {
   Search,
   Sparkles,
   Star,
-  Video,
   X,
 } from "lucide-react";
 import { Tooltip } from "@/components/ui/Primitives";
@@ -26,7 +24,6 @@ import {
   applyOrderedListStyle,
   insertPageBreak,
 } from "@/components/workspace/docs/DocStructureExtension";
-import { MeetingRecord } from "@/types/workspace";
 
 export type MenuName =
   | "File"
@@ -53,18 +50,17 @@ export interface DocsMenuBarProps {
   starred: boolean;
   saveStatus: "Saved" | "Saving..." | "Error";
   unreadComments: number;
-  rightPanel: null | "comments" | "history" | "spellcheck" | "meet";
+  rightPanel: null | "comments" | "history" | "spellcheck";
   showRuler: boolean;
   showOutline: boolean;
   pageless: boolean;
   readOnly: boolean;
   spellcheckEnabled: boolean;
   isDictating: boolean;
-  activeMeeting: MeetingRecord | null;
   onTitleChange: (val: string) => void;
   onToggleStar: () => void;
   onBack: () => void;
-  onTogglePanel: (panel: "comments" | "history" | "spellcheck" | "meet") => void;
+  onTogglePanel: (panel: "comments" | "history" | "spellcheck") => void;
   onOpenFind: () => void;
   onOpenPageSetup: () => void;
   onOpenSpecialChars: () => void;
@@ -83,9 +79,6 @@ export interface DocsMenuBarProps {
   onDownloadTxt: () => void;
   onPrint: () => void;
   onInsertTemplate: (kind: "meeting" | "proposal" | "resume") => void;
-  onStartInstantMeeting: () => Promise<void> | void;
-  onJoinMeetingCode: (code: string) => Promise<string | null>;
-  onScheduleMeeting: (date: string, time: string) => Promise<void> | void;
 }
 
 export function DocsMenuBar({
@@ -102,7 +95,6 @@ export function DocsMenuBar({
   readOnly,
   spellcheckEnabled,
   isDictating,
-  activeMeeting,
   onTitleChange,
   onToggleStar,
   onBack,
@@ -125,20 +117,10 @@ export function DocsMenuBar({
   onDownloadTxt,
   onPrint,
   onInsertTemplate,
-  onStartInstantMeeting,
-  onJoinMeetingCode,
-  onScheduleMeeting,
 }: DocsMenuBarProps) {
   const [openMenu, setOpenMenu] = useState<MenuName | null>(null);
-  const [meetOpen, setMeetOpen] = useState(false);
-  const [joinCodeInput, setJoinCodeInput] = useState("");
-  const [joinError, setJoinError] = useState("");
-  const [schedDate, setSchedDate] = useState(() => new Date().toISOString().slice(0, 10));
-  const [schedTime, setSchedTime] = useState("10:00 AM");
-  const [showScheduleForm, setShowScheduleForm] = useState(false);
 
   const menuBarRef = useRef<HTMLDivElement>(null);
-  const meetRef = useRef<HTMLDivElement>(null);
   const titleInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -146,14 +128,10 @@ export function DocsMenuBar({
       if (menuBarRef.current && !menuBarRef.current.contains(e.target as Node)) {
         setOpenMenu(null);
       }
-      if (meetRef.current && !meetRef.current.contains(e.target as Node)) {
-        setMeetOpen(false);
-      }
     };
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setOpenMenu(null);
-        setMeetOpen(false);
       }
     };
     document.addEventListener("mousedown", handleOutside);
@@ -433,7 +411,7 @@ export function DocsMenuBar({
         </div>
       </div>
 
-      {/* Right: Dictation indicator, History, Comments, Meet dropdown, Pill Share button */}
+      {/* Right: Dictation indicator, History, Comments, Pill Share button */}
       <div className="flex shrink-0 items-center gap-1.5">
         {isDictating && (
           <button
@@ -475,137 +453,6 @@ export function DocsMenuBar({
             )}
           </button>
         </Tooltip>
-
-        {/* Video Call / Meet Dropdown */}
-        <div ref={meetRef} className="relative">
-          <Tooltip label={activeMeeting ? "Active call controls" : "Join or start a meeting"}>
-            <button
-              type="button"
-              onClick={() => {
-                setJoinError("");
-                setMeetOpen((s) => !s);
-              }}
-              className={`relative inline-flex items-center gap-1 rounded-full px-2.5 py-2 transition-colors cursor-pointer ${
-                rightPanel === "meet" || activeMeeting
-                  ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                  : "text-slate-600 hover:bg-slate-100"
-              }`}
-            >
-              <Video className="h-[18px] w-[18px]" />
-              <ChevronDown className="h-3 w-3 opacity-70" />
-              {activeMeeting && (
-                <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              )}
-            </button>
-          </Tooltip>
-
-          <AnimatePresence>
-            {meetOpen && (
-              <motion.div
-                initial={{ opacity: 0, y: 4, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 4, scale: 0.98 }}
-                transition={{ duration: 0.12 }}
-                className="absolute right-0 top-full mt-1.5 z-50 w-72 rounded-xl border border-slate-200 bg-white p-3.5 shadow-xl space-y-3"
-              >
-                <div>
-                  <p className="text-xs font-semibold text-slate-900">Worksuite Meet</p>
-                  <p className="text-[11px] text-slate-400">
-                    Collaborate live over video right beside this doc
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await onStartInstantMeeting();
-                    setMeetOpen(false);
-                  }}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 py-2 text-xs font-semibold text-white hover:bg-blue-700 transition-colors cursor-pointer"
-                >
-                  <Video className="h-3.5 w-3.5" />
-                  {activeMeeting ? "Re-open Active Call" : "Start a new meeting"}
-                </button>
-
-                {/* Join by Meeting Code */}
-                <form
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    if (!joinCodeInput.trim()) return;
-                    setJoinError("");
-                    const err = await onJoinMeetingCode(joinCodeInput.trim());
-                    if (err) {
-                      setJoinError(err);
-                    } else {
-                      setJoinCodeInput("");
-                      setMeetOpen(false);
-                    }
-                  }}
-                  className="space-y-1.5"
-                >
-                  <div className="flex items-center gap-1.5">
-                    <input
-                      value={joinCodeInput}
-                      onChange={(e) => {
-                        setJoinCodeInput(e.target.value);
-                        setJoinError("");
-                      }}
-                      placeholder="Code (e.g. abc-defg-hij)"
-                      className="flex-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs focus:border-blue-500 focus:outline-none"
-                    />
-                    <button
-                      type="submit"
-                      className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-50 cursor-pointer"
-                    >
-                      Join
-                    </button>
-                  </div>
-                  {joinError && <p className="text-[11px] text-rose-600">{joinError}</p>}
-                </form>
-
-                {/* Schedule & Sync to Calendar */}
-                <div className="border-t border-slate-100 pt-2.5">
-                  <button
-                    type="button"
-                    onClick={() => setShowScheduleForm((s) => !s)}
-                    className="text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer"
-                  >
-                    {showScheduleForm ? "Hide scheduler" : "+ Schedule call in Calendar"}
-                  </button>
-
-                  {showScheduleForm && (
-                    <div className="mt-2 space-y-2">
-                      <div className="flex gap-1.5">
-                        <input
-                          type="date"
-                          value={schedDate}
-                          onChange={(e) => setSchedDate(e.target.value)}
-                          className="flex-1 rounded-lg border border-slate-200 px-2 py-1 text-xs focus:border-blue-500 focus:outline-none"
-                        />
-                        <input
-                          value={schedTime}
-                          onChange={(e) => setSchedTime(e.target.value)}
-                          className="w-24 rounded-lg border border-slate-200 px-2 py-1 text-xs focus:border-blue-500 focus:outline-none"
-                        />
-                      </div>
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          await onScheduleMeeting(schedDate, schedTime);
-                          setShowScheduleForm(false);
-                          setMeetOpen(false);
-                        }}
-                        className="w-full rounded-lg bg-slate-900 py-1.5 text-xs font-medium text-white hover:bg-slate-800 cursor-pointer"
-                      >
-                        Schedule & Sync to Calendar
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
 
         {/* Google Docs Soft Blue Pill Share Button */}
         <button
@@ -674,7 +521,7 @@ export function SearchMenusModal({
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search menus (e.g. table, pdf, meet, share, word count...)"
+                placeholder="Search menus (e.g. table, pdf, share, word count...)"
                 autoFocus
                 className="flex-1 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none"
               />
