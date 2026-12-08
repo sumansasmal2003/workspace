@@ -3,9 +3,8 @@
 import React, { useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
 import { AlertCircle } from "lucide-react";
-import { AuthShell } from "@/components/auth/AuthShell";
+import { AuthShell, AuthStepTransition } from "@/components/auth/AuthShell";
 
 function SignupContent() {
   const router = useRouter();
@@ -105,17 +104,10 @@ function SignupContent() {
       : `Enter the 6-digit code sent to ${email}.`;
 
   return (
-    <AuthShell heading={heading} subtitle={subtitle} loading={loading}>
-      <AnimatePresence mode="wait">
+    <AuthShell heading={heading} subtitle={subtitle} loading={loading} mode="signup">
+      <AuthStepTransition stepKey={step}>
         {step === 1 && (
-          <motion.form
-            key="s1"
-            initial={{ opacity: 0, x: 16 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -16 }}
-            onSubmit={handleStep1}
-            className="space-y-4"
-          >
+          <form onSubmit={handleStep1} className="space-y-4">
             <input
               value={firstName}
               onChange={(e) => {
@@ -152,18 +144,11 @@ function SignupContent() {
                 Next
               </button>
             </div>
-          </motion.form>
+          </form>
         )}
 
         {step === 2 && (
-          <motion.form
-            key="s2"
-            initial={{ opacity: 0, x: 16 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -16 }}
-            onSubmit={handleRegister}
-            className="space-y-4"
-          >
+          <form onSubmit={handleRegister} className="space-y-4">
             <input
               type="email"
               value={email}
@@ -233,18 +218,11 @@ function SignupContent() {
                 {loading ? "Sending code..." : "Next"}
               </button>
             </div>
-          </motion.form>
+          </form>
         )}
 
         {step === 3 && (
-          <motion.form
-            key="s3"
-            initial={{ opacity: 0, x: 16 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -16 }}
-            onSubmit={handleVerify}
-            className="space-y-5"
-          >
+          <form onSubmit={handleVerify} className="space-y-5">
             {devOtpHint && (
               <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800">
                 Local dev mode (SMTP not configured): your verification code is{" "}
@@ -283,9 +261,9 @@ function SignupContent() {
                 {loading ? "Verifying..." : "Verify & Sign in"}
               </button>
             </div>
-          </motion.form>
+          </form>
         )}
-      </AnimatePresence>
+      </AuthStepTransition>
     </AuthShell>
   );
 }

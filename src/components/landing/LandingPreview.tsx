@@ -13,9 +13,12 @@ import {
   Folder,
   HardDrive,
   Lock,
+  Mail,
+  MessageSquare,
   Mic,
   MonitorUp,
   Pause,
+  PenTool,
   Play,
   Presentation,
   Search,
@@ -23,7 +26,15 @@ import {
   Video,
 } from "lucide-react";
 
-type PreviewTab = "hub" | "docs" | "sheets" | "slides" | "calendar" | "meet";
+type PreviewTab =
+  | "hub"
+  | "docs"
+  | "sheets"
+  | "slides"
+  | "calendar"
+  | "meet"
+  | "comms"
+  | "whiteboard";
 
 const AUTO_PLAY_MS = 4500;
 
@@ -73,8 +84,22 @@ const TABS: {
     id: "meet",
     label: "Meet",
     icon: Video,
-    accent: "text-blue-600",
+    accent: "text-sky-600",
     barColor: "#0284C7",
+  },
+  {
+    id: "comms",
+    label: "Mail & Chat",
+    icon: MessageSquare,
+    accent: "text-teal-600",
+    barColor: "#0D9488",
+  },
+  {
+    id: "whiteboard",
+    label: "Whiteboard",
+    icon: PenTool,
+    accent: "text-cyan-600",
+    barColor: "#0891B2",
   },
 ];
 
@@ -143,7 +168,6 @@ export function LandingPreview() {
 
     const tick = (now: number) => {
       if (lastFrameRef.current !== null) {
-        // Clamp delta so backgrounding the browser tab doesn't skip slides
         const delta = Math.min(now - lastFrameRef.current, 100);
         elapsedRef.current += delta;
 
@@ -153,8 +177,7 @@ export function LandingPreview() {
         }
 
         if (elapsedRef.current >= AUTO_PLAY_MS) {
-          elapsedRef.current = 0;
-          lastFrameRef.current = null;
+          resetProgressVisual();
           setDirection(1);
           setActiveIndex((prev) => (prev + 1) % TABS.length);
           return;
@@ -167,11 +190,11 @@ export function LandingPreview() {
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [paused, activeIndex]);
+  }, [paused, activeIndex, resetProgressVisual]);
 
   return (
     <div
-      className="mx-auto mt-12 max-w-5xl"
+      className="mx-auto mt-10 max-w-5xl"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -656,45 +679,182 @@ export function LandingPreview() {
                 animate="center"
                 exit="exit"
                 transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                className="rounded-xl border border-slate-800 bg-slate-900 p-5 text-white space-y-4"
+                className="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-xs"
               >
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold">Sprint Review • abc-defg-hij</span>
-                  <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300">
-                    WebRTC Live
+                {/* Light-Theme Meet Header */}
+                <div className="flex items-center justify-between border-b border-slate-200/80 px-4 py-2.5 text-xs">
+                  <div className="flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                    <span className="font-semibold text-slate-900">
+                      Sprint Review • abc-defg-hij
+                    </span>
+                    <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
+                      <Lock className="h-2.5 w-2.5" /> Protected
+                    </span>
+                  </div>
+                  <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700">
+                    HD SFU • 10–50+ Ready
                   </span>
                 </div>
-                <div className="grid grid-cols-3 gap-3">
-                  {["You (Host)", "Ananya", "Vikram"].map((name, i) => (
+
+                {/* Video Tiles Grid */}
+                <div className="grid grid-cols-3 gap-3 bg-[#F8FAFC] p-4">
+                  {[
+                    { name: "You (Host)", color: "bg-blue-600", speaking: true },
+                    { name: "Ananya", color: "bg-indigo-600", speaking: false },
+                    { name: "Vikram", color: "bg-emerald-600", speaking: false },
+                  ].map((peer) => (
                     <div
-                      key={name}
-                      className="flex h-28 flex-col items-center justify-center rounded-xl bg-slate-800/90 border border-slate-700/80"
+                      key={peer.name}
+                      className={`flex h-32 flex-col items-center justify-center rounded-xl bg-slate-900 text-white ${
+                        peer.speaking
+                          ? "ring-2 ring-blue-500 ring-offset-2"
+                          : "border border-slate-200"
+                      }`}
                     >
                       <div
-                        className={`flex h-10 w-10 items-center justify-center rounded-full text-xs font-bold ${
-                          i === 0
-                            ? "bg-blue-600"
-                            : i === 1
-                            ? "bg-emerald-600"
-                            : "bg-amber-500"
-                        }`}
+                        className={`flex h-10 w-10 items-center justify-center rounded-full text-xs font-bold ${peer.color}`}
                       >
-                        {name[0]}
+                        {peer.name[0]}
                       </div>
-                      <span className="mt-2 text-[11px] text-slate-300">{name}</span>
+                      <span className="mt-2 text-[11px] text-slate-300">{peer.name}</span>
                     </div>
                   ))}
                 </div>
-                <div className="flex items-center justify-center gap-2 pt-1">
-                  <span className="rounded-full bg-slate-800 p-2 text-slate-200">
+
+                {/* Light-Theme Bottom Controls */}
+                <div className="flex items-center justify-center gap-2 border-t border-slate-200/80 bg-white py-2.5">
+                  <span className="rounded-full bg-slate-100 p-2 text-slate-700">
                     <Mic className="h-3.5 w-3.5" />
                   </span>
-                  <span className="rounded-full bg-slate-800 p-2 text-slate-200">
+                  <span className="rounded-full bg-slate-100 p-2 text-slate-700">
                     <Video className="h-3.5 w-3.5" />
                   </span>
-                  <span className="rounded-full bg-blue-600 px-3 py-1.5 text-[11px] font-semibold inline-flex items-center gap-1.5">
-                    <MonitorUp className="h-3.5 w-3.5" /> Screen Share & Transcripts
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-3 py-1.5 text-[11px] font-semibold text-white">
+                    <MonitorUp className="h-3.5 w-3.5" /> Screen Share & Polls
                   </span>
+                </div>
+              </motion.div>
+            )}
+
+            {activeTab === "comms" && (
+              <motion.div
+                key="comms"
+                custom={direction}
+                variants={slideVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                className="grid grid-cols-1 gap-4 md:grid-cols-2"
+              >
+                <div className="rounded-xl border border-slate-200/80 bg-white p-4 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900">
+                      <Mail className="h-3.5 w-3.5 text-rose-600" /> Workspace Mail
+                    </span>
+                    <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-600">
+                      2 unread
+                    </span>
+                  </div>
+                  {[
+                    {
+                      from: "Aarav Mehta",
+                      subject: "Updated Q4 Revenue Forecast",
+                      chip: "Sheet attached",
+                    },
+                    {
+                      from: "Riya Sen",
+                      subject: "Design review notes & slides",
+                      chip: "Slides attached",
+                    },
+                  ].map((m) => (
+                    <div
+                      key={m.subject}
+                      className="rounded-lg border border-slate-100 bg-slate-50/70 px-3 py-2"
+                    >
+                      <div className="flex items-center justify-between">
+                        <p className="text-xs font-semibold text-slate-800">{m.from}</p>
+                        <span className="rounded bg-white px-1.5 py-0.5 text-[9px] font-medium text-slate-500 border border-slate-200/80">
+                          {m.chip}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-slate-500">{m.subject}</p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="rounded-xl border border-slate-200/80 bg-white p-4 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900">
+                      <MessageSquare className="h-3.5 w-3.5 text-teal-600" /> #product-launch
+                    </span>
+                    <span className="text-[10px] text-slate-400">6 members</span>
+                  </div>
+                  <div className="space-y-2 text-xs">
+                    <div className="rounded-lg bg-slate-50 px-3 py-2 text-slate-700">
+                      <span className="font-semibold text-slate-900">Vikram:</span> Pushing
+                      the LiveKit SFU rollout now.
+                    </div>
+                    <div className="flex items-center justify-between rounded-lg border border-blue-200 bg-blue-50/60 px-3 py-2">
+                      <div>
+                        <p className="text-[11px] font-semibold text-blue-900">
+                          Quick Huddle • Meet Card
+                        </p>
+                        <p className="text-[10px] text-blue-700">Protected • 3 in call</p>
+                      </div>
+                      <span className="rounded-md bg-blue-600 px-2.5 py-1 text-[10px] font-semibold text-white">
+                        Join
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
+            {activeTab === "whiteboard" && (
+              <motion.div
+                key="whiteboard"
+                custom={direction}
+                variants={slideVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                className="relative overflow-hidden rounded-xl border border-slate-200/90 bg-white p-5"
+                style={{
+                  backgroundImage: "radial-gradient(#CBD5E1 1px, transparent 1px)",
+                  backgroundSize: "18px 18px",
+                }}
+              >
+                <div className="mb-4 flex items-center justify-between">
+                  <span className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-800 shadow-2xs">
+                    System Architecture Canvas
+                  </span>
+                  <span className="rounded-full bg-cyan-50 px-2.5 py-0.5 text-[10px] font-semibold text-cyan-700 border border-cyan-200">
+                    Dot Grid • Vector Shapes
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 py-3">
+                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 shadow-xs">
+                    <p className="text-[11px] font-bold text-amber-900">1. Ideate</p>
+                    <p className="mt-1 text-[11px] text-amber-800/90">
+                      Drop sticky notes & freehand sketches during live team syncs.
+                    </p>
+                  </div>
+                  <div className="rounded-xl border-2 border-blue-500 bg-white p-3.5 shadow-xs">
+                    <p className="text-[11px] font-bold text-blue-900">2. Map Flows</p>
+                    <p className="mt-1 text-[11px] text-slate-600">
+                      Connect rectangles, diamonds, and arrows on an infinite canvas.
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 shadow-xs">
+                    <p className="text-[11px] font-bold text-emerald-900">3. Ship</p>
+                    <p className="mt-1 text-[11px] text-emerald-800/90">
+                      Save directly to Drive Hub folders and share with teammates.
+                    </p>
+                  </div>
                 </div>
               </motion.div>
             )}

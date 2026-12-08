@@ -3,9 +3,8 @@
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
 import { AlertCircle, ChevronDown } from "lucide-react";
-import { AuthShell } from "@/components/auth/AuthShell";
+import { AuthShell, AuthStepTransition } from "@/components/auth/AuthShell";
 
 function LoginForm() {
   const router = useRouter();
@@ -121,6 +120,7 @@ function LoginForm() {
 
   return (
     <AuthShell
+      mode="login"
       heading={heading}
       subtitle={subtitle}
       loading={loading}
@@ -147,17 +147,9 @@ function LoginForm() {
         ) : undefined
       }
     >
-      <AnimatePresence mode="wait">
+      <AuthStepTransition stepKey={step}>
         {step === "email" && (
-          <motion.form
-            key="email-step"
-            initial={{ opacity: 0, x: 16 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -16 }}
-            transition={{ duration: 0.16 }}
-            onSubmit={handleEmailNext}
-            className="space-y-6"
-          >
+          <form onSubmit={handleEmailNext} className="space-y-6">
             <div className="space-y-2">
               <label className="text-xs font-medium text-slate-600">Email address</label>
               <input
@@ -193,7 +185,7 @@ function LoginForm() {
 
             <div className="flex items-center justify-between pt-4">
               <Link
-                href="/signup"
+                href={nextUrl !== "/" ? `/signup?next=${encodeURIComponent(nextUrl)}` : "/signup"}
                 className="rounded-full px-3 py-2 text-xs font-semibold text-blue-600 hover:bg-blue-50 transition-colors"
               >
                 Create account
@@ -206,19 +198,11 @@ function LoginForm() {
                 {loading ? "Checking..." : "Next"}
               </button>
             </div>
-          </motion.form>
+          </form>
         )}
 
         {step === "password" && (
-          <motion.form
-            key="password-step"
-            initial={{ opacity: 0, x: 16 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -16 }}
-            transition={{ duration: 0.16 }}
-            onSubmit={handlePasswordSubmit}
-            className="space-y-5"
-          >
+          <form onSubmit={handlePasswordSubmit} className="space-y-5">
             <div className="space-y-2">
               <label className="text-xs font-medium text-slate-600">Enter your password</label>
               <input
@@ -269,18 +253,11 @@ function LoginForm() {
                 {loading ? "Signing in..." : "Sign in"}
               </button>
             </div>
-          </motion.form>
+          </form>
         )}
 
         {step === "verify" && (
-          <motion.form
-            key="verify-step"
-            initial={{ opacity: 0, x: 16 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -16 }}
-            onSubmit={handleVerifyOtp}
-            className="space-y-5"
-          >
+          <form onSubmit={handleVerifyOtp} className="space-y-5">
             {devOtpHint && (
               <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800">
                 Local dev mode (SMTP not configured): your code is{" "}
@@ -314,16 +291,16 @@ function LoginForm() {
                 {loading ? "Verifying..." : "Verify & Continue"}
               </button>
             </div>
-          </motion.form>
+          </form>
         )}
-      </AnimatePresence>
+      </AuthStepTransition>
     </AuthShell>
   );
 }
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<div className="min-h-screen bg-[#F8FAFC]" />}>
       <LoginForm />
     </Suspense>
   );
