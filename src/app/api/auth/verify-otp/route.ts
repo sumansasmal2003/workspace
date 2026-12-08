@@ -36,6 +36,7 @@ export async function POST(req: NextRequest) {
         email: user.email,
         avatarColor: user.avatarColor,
       },
+      token,
     });
 
     return attachSessionCookie(res, {
