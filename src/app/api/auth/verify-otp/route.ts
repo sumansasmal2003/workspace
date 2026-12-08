@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import { UserModel } from "@/models/User";
 import { attachSessionCookie } from "@/lib/auth";
+import { signSessionToken } from "@/lib/jwt";
 
 export async function POST(req: NextRequest) {
   try {
@@ -29,6 +30,13 @@ export async function POST(req: NextRequest) {
     user.otpExpiresAt = undefined;
     await user.save();
 
+    const sessionPayload = {
+      userId: String(user._id),
+      email: user.email,
+      name: user.name,
+    };
+    const token = await signSessionToken(sessionPayload);
+
     const res = NextResponse.json({
       user: {
         id: String(user._id),
@@ -39,11 +47,7 @@ export async function POST(req: NextRequest) {
       token,
     });
 
-    return attachSessionCookie(res, {
-      userId: String(user._id),
-      email: user.email,
-      name: user.name,
-    });
+    return attachSessionCookie(res, sessionPayload, token);
   } catch {
     return NextResponse.json({ error: "Verification failed" }, { status: 500 });
   }
