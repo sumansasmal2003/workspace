@@ -34,9 +34,10 @@ export async function verifyPassword(plain: string, hash: string): Promise<boole
 
 export async function attachSessionCookie(
   res: NextResponse,
-  payload: SessionPayload
+  payload: SessionPayload,
+  existingToken?: string
 ): Promise<NextResponse> {
-  const token = await signSessionToken(payload);
+  const token = existingToken || (await signSessionToken(payload));
   res.cookies.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
@@ -68,7 +69,7 @@ export interface AuthUser {
 
 export async function getCurrentUser(): Promise<AuthUser | null> {
   const cookieStore = await cookies();
-  let token = cookieStore.get("token")?.value;
+  let token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (!token) {
     const headerStore = await headers();
     const authHeader = headerStore.get("authorization");
