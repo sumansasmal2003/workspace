@@ -141,8 +141,8 @@ export function NotificationCenter({
           kind: "event",
           urgent: isImminent,
           title: ev.title,
-          detail: "View",
-          actionLabel: ev.meetCode ? "Join Meet" : "View",
+          detail: `${timingLabel}${ev.location ? ` • ${ev.location}` : ""}`,
+          actionLabel: "View",
           onAction: () => {
             onOpenCalendar();
             setOpen(false);
