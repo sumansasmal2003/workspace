@@ -10,7 +10,6 @@ export type AppModule =
   | "classroom"
   | "news"
   | "whiteboard"
-  | "meet"
   | "mail"
   | "chat"
   | "keep";
@@ -179,7 +178,6 @@ export interface EventRecord {
   tag: CalendarCategory;
   recurrence?: EventRecurrence;
   location?: string;
-  meetCode?: string;
   guests?: string[];
   reminderMinutes?: number;
   notes?: string;
@@ -243,29 +241,6 @@ export interface DocSharing {
   defaultRole: ShareRole;
   shareToken: string;
   collaborators: DocCollaborator[];
-}
-
-export interface MeetingMessage {
-  id: string;
-  sender: string;
-  text: string;
-  sentAt: string;
-}
-
-export interface MeetingRecord {
-  _id: string;
-  ownerId?: string;
-  code: string;
-  title: string;
-  docId?: string;
-  attachedDocTitle?: string;
-  hostName: string;
-  status: "live" | "scheduled" | "ended";
-  scheduledDate?: string;
-  scheduledTime?: string;
-  messages: MeetingMessage[];
-  createdAt: string;
-  updatedAt?: string;
 }
 
 export type SlideLayoutKind =
@@ -512,7 +487,6 @@ export interface ClassroomRecord {
   room: string;
   joinCode: string;
   themeColor: string;
-  meetCode?: string;
   studentsCanPost: boolean;
   members: ClassroomMember[];
   announcements: ClassroomAnnouncement[];
@@ -677,11 +651,6 @@ export interface ChatReaction {
   userIds: string[];
 }
 
-export interface ChatMeetCard {
-  code: string;
-  title: string;
-  access: "public" | "protected";
-}
 
 export interface ChatMessageRecord {
   _id: string;
@@ -692,7 +661,6 @@ export interface ChatMessageRecord {
   senderEmail: string;
   text: string;
   attachments: ChatAttachment[];
-  meetCard?: ChatMeetCard | null;
   reactions: ChatReaction[];
   replyCount: number;
   pinned: boolean;
